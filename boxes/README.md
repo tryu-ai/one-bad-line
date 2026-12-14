@@ -33,7 +33,7 @@ In this excerpt, 36 of 47 parcels need another look. The first 20 have an illust
 
 Compare before and after quotes on otherwise identical packages, destinations, packaging and discounts. To isolate this minimum alone, keep a single tariff and compare the two billed weights under that schedule. The example file uses synthetic quotes. Entering two different dates' quotes also captures unrelated changes.
 
-The CSV export is in original row order. The on-screen preview ranks up to 60 rows by total additional billed pounds. The exported `dimension_flags` column records all size conditions, including when another classification takes priority.
+The CSV export is in original row order. By default the on-screen preview ranks up to 60 rows by total additional billed pounds. The exported `dimension_flags` column records all size conditions, including when another classification takes priority.
 
 | Status | What to do |
 |---|---|
@@ -42,6 +42,23 @@ The CSV export is in original row order. The on-screen preview ranks up to 60 ro
 | `ordinary` | No dimensional flag. Other fees may apply. |
 | `weight` | Actual weight exceeds 50 lb. Evaluate that classification separately. |
 | `outside` | Check large-package or service limits separately. No floor estimate. |
+
+## What to requote first
+
+[Separate the effects](https://tryu-ai.github.io/one-bad-line/boxes/#money) · [Full fictional list](example.csv) · [Dates](https://tryu-ai.github.io/one-bad-line/boxes/#dates)
+
+Columns 6 and 7 hold the old and new prices per parcel. Optional column 8, `new_at_old_lb`, prices the very same parcel under the terms of column 7 but at the billed pounds under the old minimum. Use a defensible tariff calculation or leave it blank. Never misstate measurements to obtain a quote. Recheck all prices when changing units, size, divisor, destination, service or pricing terms.
+
+- Floor effect = (column 7 − column 8) × quantity. Other changes = (column 8 − column 6) × quantity. Arithmetic uses integer cents.
+- Both components are computed for affected rows with all three prices. Two-price subtotals can cover more units. This convention values the floor under the new rates. Using old rates could assign interactions differently. Check negative values. A quote difference alone does not establish attainable savings.
+- In the full sample, line 2 adds 350 billed pounds and line 3 adds 140. The latter ranks ahead on the cost of the floor alone, $180 against $70. The 60 units with three prices have a $745 increase, made up of $265 from the floor and $480 from other changes. Prices for 16 affected units are missing. Ranks can change.
+- Switch between total extra pounds, known floor effect in descending order of signed dollars, and affected rows with missing prices. Each view shows up to 60 rows. The CSV preserves every row with appended `new_at_old_lb_usd`, `floor_delta_usd` and `other_delta_usd` fields.
+
+### Why zones matter
+
+On December 14, 2026 we checked one illustrative public rate schedule. See the [2027 FedEx US preview](https://www.fedex.com/content/dam/fedex/us-united-states/services/Service_Guide_2027_preview.pdf) printed page 119 for Ground. For each of zones 2–8, subtract each of the 40 through 49 lb base prices from the 50 lb price. Compare two different gains in pounds, choosing a zone for each. That gives 45 × 7 × 7 = 2,205 comparisons at equal quantities. Fewer extra pounds cost more in 436 comparisons. Five tied. There was no strict reversal within a zone. This enumeration does not reflect actual shipment frequencies. It excludes discounts, fuel, zone changes and other fees.
+
+The [US notice](https://www.fedex.com/en-us/shipping/rate-changes.html) and printed page 129, note 4 place the FedEx dimension-based handling minimum change on January 18, 2027, after the base price change on January 4. See also printed pages 130 and 137. The separate announcement below has a different effective date. Test only eligible single cartons and price each service independently.
 
 ## Stated scenario and limits
 

@@ -1512,6 +1512,115 @@ footer div + div {
     max-height: 114px;
   }
 }
+
+.brief {
+  margin-block: 0.5rem 1.1rem;
+  font-size: 0.97rem;
+}
+.brief summary {
+  font-weight: 690;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.brief summary:focus-visible {
+  outline: 3px solid #286855;
+  outline-offset: 2px;
+}
+.brief p {
+  line-height: 1.65;
+}
+.breakout {
+  margin: 1.55rem 0;
+  background: #eef2df;
+  border-radius: 19px;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #14392d;
+  scroll-margin-top: 1rem;
+}
+.breakout h3 {
+  margin: 0.15rem 0 0.6rem;
+}
+.breakout p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.62;
+}
+#priority {
+  font-weight: 650;
+}
+.costs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 1.12rem 0;
+}
+.costs > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  background: #fffdf6;
+  border-radius: 13px;
+}
+.costs > div:first-child {
+  color: #fff;
+  background: #195445;
+}
+.costs span {
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+.costs b {
+  display: block;
+  font-size: clamp(1.65rem, 3vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.04em;
+}
+.sortbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.sortbar label {
+  min-width: 0;
+  max-width: 100%;
+}
+.sortbar select {
+  font-size: 1rem;
+  max-width: 100%;
+  margin-top: 0.37rem;
+}
+#tableBlock th,
+#tableBlock td {
+  white-space: nowrap;
+}
+#tableBlock tbody td:nth-child(8) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+@media (max-width: 715px) {
+  .costs {
+    grid-template-columns: 1fr;
+  }
+  .costs > div {
+    padding: 0.8rem 1rem;
+  }
+  .costs span {
+    font-size: 0.91rem;
+  }
+  .sortbar label,
+  .sortbar button {
+    width: 100%;
+  }
+  .sortbar select {
+    width: 100%;
+    font-size: 0.965rem;
+  }
+}
 </style></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="shell top"><a class="logo" href="../index.html"><span class="mark" aria-hidden="true"><b></b></span>One Bad Line</a>
@@ -1552,23 +1661,26 @@ footer div + div {
 <section class="panel" id="batch">
 <div class="chapter"><div><p class="kicker"><span>CSV</span> Local calculations</p>
 <h2>Which cartons need a fresh quote?</h2></div>
-<p>The quote subtotal only includes rows where the minimum changes billed pounds. Two quotes can differ for many reasons. Their gap does not isolate the rule change.</p>
+<p>The most extra pounds may not cost the most. Switch the same list to dollars and see which rows still lack quotes.</p>
 </div>
 <div class="pair">
 <div class="formcard"><div class="inputs">
 <label>Batch units<select id="bulkUnit"><option value="us">in / lb</option><option value="metric">cm / kg</option></select></label>
 <label>Batch divisor in³/lb<input type="text" inputmode="numeric" id="bulkDiv" value="139" autocomplete="off" placeholder=""></label></div>
-<label for="sheet">Three sides, weight, qty, optional USD quotes per unit</label>
-<textarea id="sheet" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tip" rows="9">length,width,height,weight,qty,quote_before,quote_after
-49,10,8,12,35,60.00,74.00
-49,11,11,12,20,65.00,75.00
-49,12,12,12,11,66.00,69.50
-32,30,7,9,16,,
-48,10,8,10,60,,
-31,31,6,12,5,70.00,81.00
-51,10,8,52,13,,
-60,30,20,8,4,,</textarea>
-<p class="muted" id="tip">Fictional sample quotes. Use comma or tab. Header optional. Each row has 5 or 7 values. Enter both quotes or neither. No names, addresses or shipment IDs. Limit 10,000 rows.</p>
+<label for="sheet">Three sides, weight, quantity, optional USD quotes per unit</label>
+<textarea id="sheet" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tip" rows="9">length,width,height,weight,qty,quote_before,quote_after,new_at_old_lb
+49,10,8,12,35,60.00,74.00,72.00
+49,11,11,12,20,65.00,75.00,66.00
+49,12,12,12,11,66.00,69.50,69.50
+32,30,7,9,16,,,
+48,10,8,10,60,,,
+31,31,6,12,5,70.00,81.00,78.00
+51,10,8,52,13,,,
+60,30,20,8,4,,,</textarea>
+<p class="muted" id="tip">CSV or TSV, optional header. The first 5 columns are required. Add two prices, then optionally the new rate at the old weight. Sample prices are invented. No names, addresses or tracking IDs. Up to 10,000 rows.</p>
+<details class="brief"><summary>How can I isolate the cost of the new floor?</summary>
+<p>Column 6 is the old price. Column 7 is the new price. For column 8 use the same terms as column 7 but substitute the old billed pounds. Use USD per unit throughout. Leave the last column blank if unknown.</p>
+<p>Floor effect = (7 − 8) × quantity. Other changes = (8 − 6) × quantity. Only rows with extra billed pounds qualify. Recheck all three prices after any change in measurements, divisor, service or units.</p></details>
 <div class="actions"><button type="button" id="choose" class="button">Open CSV or TSV</button><button type="button" id="example" class="quiet">Reset sample</button><button type="button" id="clear" class="quiet">Clear</button></div>
 <input id="local" type="file" hidden accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" aria-label="Select local file">
 <p class="muted" id="importInfo" role="status">Read locally as UTF-8 text, up to 1.5 MB. Import replaces the text above.</p>
@@ -1580,9 +1692,25 @@ footer div + div {
 <dl id="totals"></dl><p class="note" id="diff"></p>
 <p class="muted">Unchanged means this weight floor alone. Rates, fuel, demand, zone and other charges can still change.</p>
 </div></article></div>
-<div id="tableBlock"><div class="actions"><button type="button" id="export" class="button">Download full CSV</button><p id="sort" class="muted"></p></div>
+<div id="tableBlock">
+<article class="breakout" id="money">
+<h3>How much is due to the new floor alone?</h3>
+<p id="coverage"></p>
+<div class="costs" id="bridgeStats">
+<div><span>Floor effect USD</span><b id="effect"></b></div>
+<div><span>Other changes USD</span><b id="rest"></b></div>
+<div><span>Total for complete triples USD</span><b id="net"></b></div>
+</div>
+<p id="priority" role="status"></p></article>
+<div class="sortbar">
+<label>Preview order<select id="ranking">
+<option value="weight">Extra pounds · all</option>
+<option value="money">Floor cost · all three prices</option>
+<option value="missing">Missing prices · affected</option>
+</select></label>
+<button type="button" id="export" class="button">Download full CSV</button></div><p id="sort" role="status" class="muted"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Line results">
-<table><thead><tr><th scope="col">Row</th><th scope="col">Units</th><th scope="col">Carton in</th><th scope="col">Check</th><th scope="col">Old lb</th><th scope="col">New lb</th><th scope="col">Extra lb/unit</th><th scope="col">Quote Δ USD</th></tr></thead><tbody id="lines"></tbody></table>
+<table><thead><tr><th scope="col">Row</th><th scope="col">Units</th><th scope="col">Carton in</th><th scope="col">Check</th><th scope="col">Old lb</th><th scope="col">New lb</th><th scope="col">Extra lb/unit</th><th scope="col">Floor Δ USD</th><th scope="col">Quote Δ USD</th></tr></thead><tbody id="lines"></tbody></table>
 </div></div></section>
 <section class="panel" id="sweep">
 <div class="chapter"><div><p class="kicker"><span>23,131</span> Shapes enumerated</p><h2>Can the shortest side rule it out?</h2></div>
@@ -1616,7 +1744,11 @@ footer div + div {
 <li>Check packaging classifications, flat-rate, freight pricing, retail, negotiated exceptions, international, multi-piece and non-contiguous services independently. The tool cannot identify them.</li>
 <li>Scenario based on the announcement reviewed December 14, 2026. Other rules are held fixed. Verify final terms on the effective date, measurements and your own account quotes.</li>
 </ul></div></div>
-<p class="muted">To check the reference, visit <a href="https://www.ups.com/">UPS</a> US and look for 2027 UPS Daily Rates Information and the package measurement and other charges sections of the 2026 US Daily Rates guide. Independently developed. No affiliation, carrier tables or live quotes.</p>
+<h3 id="dates">Two dates to check before shipping</h3>
+<p>US local dates. Compare this minimum only for eligible ordinary single cartons subject to dimension-based handling. Check services and quotes separately.</p>
+<ul><li><strong>2026-12-21</strong> · <a href="https://www.ups.com/">UPS</a> US, 2027 UPS Daily Rates Information. Measurement and classification held at the 2026 US Daily Rates rules pending the final guide.</li>
+<li><strong>2027-01-18</strong> · <a href="https://www.fedex.com/en-us/shipping/rate-changes.html">FedEx</a> US dimension-based handling minimum. 2027 preview guide p. 129, note 4 and pp. 130, 137. Base rate changes have a separate January 4 date.</li></ul>
+<p class="muted">Independent project. No carrier affiliation, rate tables or live quotes. Check the ship date, applicable terms and contract.</p>
 </section></main><footer class="shell"><div><strong>One Bad Line · Carton screen</strong>
 <p>No embedded analytics. The host may log visits. Save this HTML file for offline calculations. Exported CSV files can contain quantities and prices.</p></div>
 <div><a href="https://github.com/tryu-ai/one-bad-line/tree/main/boxes">Source & tests</a><p>tryu-ai · 2026-12-14</p></div></footer>
@@ -1719,6 +1851,7 @@ const Cartons = (() => {
   }
   const header = "length,width,height,weight,qty";
   const headerWithPrices = header + ",quote_before,quote_after";
+  const headerWithBridge = headerWithPrices + ",new_at_old_lb";
   function parse(text, metric, divisor) {
     insist(typeof text === "string" && text.length <= 1500000, "limit");
     const rows = text.replace(/^\ufeff/, "").split(/\r\n?|\n/);
@@ -1729,22 +1862,30 @@ const Cartons = (() => {
       const raw = rows[j];
       if (raw.trim() === "") continue;
       const col = raw.split(/[,\t]/).map((x) => x.trim());
-      if (first && [header, headerWithPrices].includes(col.join(",").toLowerCase())) {
+      if (
+        first &&
+        [header, headerWithPrices, headerWithBridge].includes(col.join(",").toLowerCase())
+      ) {
         first = false;
         continue;
       }
       first = false;
       insist(result.length < 10000, "limit");
       try {
-        insist([5, 7].includes(col.length), "columns");
+        insist([5, 7, 8].includes(col.length), "columns");
         const m = measure(col.slice(0, 3), col[3], metric);
         const r = scenario(...m.sides, m.pounds, d);
         const qty = Number(fixed(col[4], 0, 1000000));
-        const prices = col.length === 7 && (col[5] !== "" || col[6] !== "");
+        const prices = col.length >= 7 && (col[5] !== "" || col[6] !== "");
         const before = prices ? fixed(col[5], 2, 1000000, true) : null;
         const after = prices ? fixed(col[6], 2, 1000000, true) : null;
         const diff = prices ? (after - before) * BigInt(qty) : null;
-        result.push({ ...r, row: j + 1, qty, before, after, diff });
+        const bridge = col[7] ? fixed(col[7], 2, 1000000, true) : null;
+        insist(bridge === null || prices, "bridge");
+        const complete = r.status === "change" && bridge !== null;
+        const floorCost = complete ? (after - bridge) * BigInt(qty) : null;
+        const otherCost = complete ? (bridge - before) * BigInt(qty) : null;
+        result.push({ ...r, row: j + 1, qty, before, after, diff, bridge, floorCost, otherCost });
       } catch (e) {
         const err = new RangeError(e.message);
         err.line = j + 1;
@@ -1783,11 +1924,41 @@ const Cartons = (() => {
     const n = v < 0n ? -v : v;
     return (v < 0n ? "-" : "") + n / 100n + "." + String(n % 100n).padStart(2, "0");
   }
+  // Bridge quotes use the new price schedule with the old billable pounds.
+  // Summarize only complete triples. Do not impute missing prices.
+  function separate(rows) {
+    const report = { known: 0, need: 0, negative: 0, floor: 0n, other: 0n, net: 0n };
+    for (const r of rows) {
+      if (r.status !== "change") continue;
+      if (r.floorCost === null) {
+        report.need += r.qty;
+        continue;
+      }
+      report.known += r.qty;
+      report.floor += r.floorCost;
+      report.other += r.otherCost;
+      report.net += r.diff;
+      if (r.floorCost < 0n) report.negative += r.qty;
+    }
+    return report;
+  }
+  function ranked(rows, mode = "weight") {
+    const byWeight = (a, b) => b.delta * b.qty - a.delta * a.qty || a.row - b.row;
+    if (mode === "weight") return rows.slice().sort(byWeight);
+    const current = rows.filter((r) => r.status === "change");
+    if (mode === "missing") return current.filter((r) => r.floorCost === null).sort(byWeight);
+    insist(mode === "money", "mode");
+    return current
+      .filter((r) => r.floorCost !== null)
+      .sort((a, b) =>
+        a.floorCost === b.floorCost ? byWeight(a, b) : a.floorCost > b.floorCost ? -1 : 1,
+      );
+  }
   function output(rows, divisor) {
     const d = Number(fixed(divisor, 0, 1000));
     return (
       [
-        "input_line,quantity,length_in,width_in,height_in,physical_lb,divisor,volume_in3,length_plus_girth_in,dimension_flags,dim_lb,base_lb,status,before_floor_lb,after_floor_lb,extra_lb_each,extra_lb_total,quote_before_usd,quote_after_usd,change_rows_delta_usd",
+        "input_line,quantity,length_in,width_in,height_in,physical_lb,divisor,volume_in3,length_plus_girth_in,dimension_flags,dim_lb,base_lb,status,before_floor_lb,after_floor_lb,extra_lb_each,extra_lb_total,quote_before_usd,quote_after_usd,change_rows_delta_usd,new_at_old_lb_usd,floor_delta_usd,other_delta_usd",
         ...rows.map((r) =>
           [
             r.row,
@@ -1810,16 +1981,32 @@ const Cartons = (() => {
             dollars(r.before),
             dollars(r.after),
             r.status === "change" ? dollars(r.diff) : "",
+            dollars(r.bridge),
+            dollars(r.floorCost),
+            dollars(r.otherCost),
           ].join(","),
         ),
       ].join("\r\n") + "\r\n"
     );
   }
-  return { evaluate, fit, parse, total, output, dollars, header, headerWithPrices, scenario };
+  return {
+    evaluate,
+    fit,
+    parse,
+    total,
+    output,
+    dollars,
+    header,
+    headerWithPrices,
+    headerWithBridge,
+    scenario,
+    separate,
+    ranked,
+  };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Cartons;
 
-const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,12,35,60.00,74.00\n49,11,11,12,20,65.00,75.00\n49,12,12,12,11,66.00,69.50\n32,30,7,9,16,,\n48,10,8,10,60,,\n31,31,6,12,5,70.00,81.00\n51,10,8,52,13,,\n60,30,20,8,4,,";
+const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after,new_at_old_lb\n49,10,8,12,35,60.00,74.00,72.00\n49,11,11,12,20,65.00,75.00,66.00\n49,12,12,12,11,66.00,69.50,69.50\n32,30,7,9,16,,,\n48,10,8,10,60,,,\n31,31,6,12,5,70.00,81.00,78.00\n51,10,8,52,13,,,\n60,30,20,8,4,,,";
 "use strict";
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -1917,9 +2104,10 @@ const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,
       "Divisor 1–1,000. Measurements above zero through 50,000. Quantity 1–1,000,000. Quotes 0–1,000,000.",
     ),
     columns: t(
-      "只接受 5 列或 7 列。不得包含标识、括号或单位。",
-      "Use 5 or 7 columns. Do not include identifiers, quotes or unit labels.",
+      "只接受 5、7 或 8 列。不包含标识、引号或单位。",
+      "Use 5, 7 or 8 columns. No identifiers, quotation marks or unit labels.",
     ),
+    bridge: t("填第 8 列时需要同时提供第 6、7 列。", "Column 8 requires both columns 6 and 7."),
     limit: t("最多 10,000 行，1,500,000 字符。", "Limit 10,000 rows and 1,500,000 characters."),
     empty: t("请粘贴一批汇总数据，或重新加载示例。", "Paste carton counts or reload the sample."),
   };
@@ -2098,13 +2286,86 @@ const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,
             )
           : t("只统计重量发生变化的行。", "Only affected rows count.")),
     );
-    const sorted = rows.slice().sort((a, b) => b.delta * b.qty - a.delta * a.qty || a.row - b.row);
+    const view = value("ranking");
+    const split = E.separate(rows);
+    const poundsFirst = E.ranked(rows),
+      cash = E.ranked(rows, "money");
+    const sorted =
+      view === "money" ? cash : view === "weight" ? poundsFirst : E.ranked(rows, "missing");
+    hide("bridgeStats", !split.known);
+    put(
+      "coverage",
+      t(
+        "受影响的 " +
+          fmt(x.change) +
+          " 件中，" +
+          fmt(split.known) +
+          " 件三价齐全，" +
+          fmt(split.need) +
+          " 件缺价，未参与拆分。只在第 7、8 列仅计费重量不同的前提下成立。",
+        fmt(split.known) +
+          " of " +
+          fmt(x.change) +
+          " affected units have all three prices. " +
+          fmt(split.need) +
+          " excluded for missing prices. Columns 7 and 8 must differ only in billed weight.",
+      ),
+    );
+    put("effect", E.dollars(split.floor));
+    put("rest", E.dollars(split.other));
+    put("net", E.dollars(split.net));
+    const biggest = cash[0],
+      most = poundsFirst[0];
+    let guide = t(
+      "可先按多计总磅数补齐三价，缺价不会被当作零。",
+      "Use extra pounds to request missing quotes. Missing costs never count as zero.",
+    );
+    if (!x.change)
+      guide = t(
+        "没有因这项下限多计磅数的行。仍需查看需单核的货。",
+        "No row gains billed pounds from this floor. Check out-of-scope units separately.",
+      );
+    else if (biggest) {
+      guide = t(
+        "按总磅数，先看第 " +
+          most.row +
+          " 行。三价齐全的行中，按下限影响从大到小排，首行是第 " +
+          biggest.row +
+          " 行，差额 " +
+          E.dollars(biggest.floorCost) +
+          " 美元。",
+        "Most added pounds at row " +
+          most.row +
+          ". Among complete rows, the largest signed floor effect is at row " +
+          biggest.row +
+          " ($" +
+          E.dollars(biggest.floorCost) +
+          "). ",
+      );
+      if (split.negative)
+        guide += t(
+          "有 " + fmt(split.negative) + " 件下限影响为负，先核实价格、折扣和服务是否一致。",
+          fmt(split.negative) +
+            " units have a negative effect. Verify rates, discounts and service.",
+        );
+      if (split.need)
+        guide += t("补齐缺价后排名可能改变。", "Missing prices could change the ranking.");
+    }
+    put("priority", guide);
     const preview = sorted.slice(0, 60);
     put(
       "sort",
       t(
-        "按多计总磅数排列，显示 " + preview.length + " 行。明细按输入行号导出。",
-        "Ranked by extra pounds, showing " + preview.length + " rows. CSV preserves input order.",
+        "当前视图显示 " +
+          preview.length +
+          " / " +
+          sorted.length +
+          " 行。下载仍包含全部输入行，保留原顺序。",
+        "Showing " +
+          preview.length +
+          " / " +
+          sorted.length +
+          " rows in this view. CSV keeps all rows in original order.",
       ),
     );
     const fragment = document.createDocumentFragment();
@@ -2118,6 +2379,7 @@ const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,
         r.low ?? "—",
         r.high ?? "—",
         r.status === "outside" ? "—" : r.delta,
+        r.floorCost === null ? "—" : E.dollars(r.floorCost),
         r.status === "change" && r.diff !== null ? E.dollars(r.diff) : "—",
       ];
       for (const [i, cell] of data.entries()) {
@@ -2139,6 +2401,7 @@ const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,
     batch();
   }
   for (const key of ["sheet", "bulkUnit", "bulkDiv"]) $(key).oninput = edit;
+  $("ranking").onchange = batch;
   $("choose").onclick = () => $("local").click();
   $("local").onchange = async () => {
     const data = $("local").files[0];
@@ -2183,6 +2446,7 @@ const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,
     $("sheet").value = EXAMPLE;
     $("bulkUnit").value = "us";
     $("bulkDiv").value = 139;
+    $("ranking").value = "weight";
     edit();
   };
   $("clear").onclick = () => {

@@ -97,6 +97,7 @@ const Cartons = (() => {
   }
   const header = "length,width,height,weight,qty";
   const headerWithPrices = header + ",quote_before,quote_after";
+  const headerWithBridge = headerWithPrices + ",new_at_old_lb";
   function parse(text, metric, divisor) {
     insist(typeof text === "string" && text.length <= 1500000, "limit");
     const rows = text.replace(/^\ufeff/, "").split(/\r\n?|\n/);
@@ -107,22 +108,30 @@ const Cartons = (() => {
       const raw = rows[j];
       if (raw.trim() === "") continue;
       const col = raw.split(/[,\t]/).map((x) => x.trim());
-      if (first && [header, headerWithPrices].includes(col.join(",").toLowerCase())) {
+      if (
+        first &&
+        [header, headerWithPrices, headerWithBridge].includes(col.join(",").toLowerCase())
+      ) {
         first = false;
         continue;
       }
       first = false;
       insist(result.length < 10000, "limit");
       try {
-        insist([5, 7].includes(col.length), "columns");
+        insist([5, 7, 8].includes(col.length), "columns");
         const m = measure(col.slice(0, 3), col[3], metric);
         const r = scenario(...m.sides, m.pounds, d);
         const qty = Number(fixed(col[4], 0, 1000000));
-        const prices = col.length === 7 && (col[5] !== "" || col[6] !== "");
+        const prices = col.length >= 7 && (col[5] !== "" || col[6] !== "");
         const before = prices ? fixed(col[5], 2, 1000000, true) : null;
         const after = prices ? fixed(col[6], 2, 1000000, true) : null;
         const diff = prices ? (after - before) * BigInt(qty) : null;
-        result.push({ ...r, row: j + 1, qty, before, after, diff });
+        const bridge = col[7] ? fixed(col[7], 2, 1000000, true) : null;
+        insist(bridge === null || prices, "bridge");
+        const complete = r.status === "change" && bridge !== null;
+        const floorCost = complete ? (after - bridge) * BigInt(qty) : null;
+        const otherCost = complete ? (bridge - before) * BigInt(qty) : null;
+        result.push({ ...r, row: j + 1, qty, before, after, diff, bridge, floorCost, otherCost });
       } catch (e) {
         const err = new RangeError(e.message);
         err.line = j + 1;
@@ -161,11 +170,41 @@ const Cartons = (() => {
     const n = v < 0n ? -v : v;
     return (v < 0n ? "-" : "") + n / 100n + "." + String(n % 100n).padStart(2, "0");
   }
+  // Bridge quotes use the new price schedule with the old billable pounds.
+  // Summarize only complete triples. Do not impute missing prices.
+  function separate(rows) {
+    const report = { known: 0, need: 0, negative: 0, floor: 0n, other: 0n, net: 0n };
+    for (const r of rows) {
+      if (r.status !== "change") continue;
+      if (r.floorCost === null) {
+        report.need += r.qty;
+        continue;
+      }
+      report.known += r.qty;
+      report.floor += r.floorCost;
+      report.other += r.otherCost;
+      report.net += r.diff;
+      if (r.floorCost < 0n) report.negative += r.qty;
+    }
+    return report;
+  }
+  function ranked(rows, mode = "weight") {
+    const byWeight = (a, b) => b.delta * b.qty - a.delta * a.qty || a.row - b.row;
+    if (mode === "weight") return rows.slice().sort(byWeight);
+    const current = rows.filter((r) => r.status === "change");
+    if (mode === "missing") return current.filter((r) => r.floorCost === null).sort(byWeight);
+    insist(mode === "money", "mode");
+    return current
+      .filter((r) => r.floorCost !== null)
+      .sort((a, b) =>
+        a.floorCost === b.floorCost ? byWeight(a, b) : a.floorCost > b.floorCost ? -1 : 1,
+      );
+  }
   function output(rows, divisor) {
     const d = Number(fixed(divisor, 0, 1000));
     return (
       [
-        "input_line,quantity,length_in,width_in,height_in,physical_lb,divisor,volume_in3,length_plus_girth_in,dimension_flags,dim_lb,base_lb,status,before_floor_lb,after_floor_lb,extra_lb_each,extra_lb_total,quote_before_usd,quote_after_usd,change_rows_delta_usd",
+        "input_line,quantity,length_in,width_in,height_in,physical_lb,divisor,volume_in3,length_plus_girth_in,dimension_flags,dim_lb,base_lb,status,before_floor_lb,after_floor_lb,extra_lb_each,extra_lb_total,quote_before_usd,quote_after_usd,change_rows_delta_usd,new_at_old_lb_usd,floor_delta_usd,other_delta_usd",
         ...rows.map((r) =>
           [
             r.row,
@@ -188,11 +227,27 @@ const Cartons = (() => {
             dollars(r.before),
             dollars(r.after),
             r.status === "change" ? dollars(r.diff) : "",
+            dollars(r.bridge),
+            dollars(r.floorCost),
+            dollars(r.otherCost),
           ].join(","),
         ),
       ].join("\r\n") + "\r\n"
     );
   }
-  return { evaluate, fit, parse, total, output, dollars, header, headerWithPrices, scenario };
+  return {
+    evaluate,
+    fit,
+    parse,
+    total,
+    output,
+    dollars,
+    header,
+    headerWithPrices,
+    headerWithBridge,
+    scenario,
+    separate,
+    ranked,
+  };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Cartons;

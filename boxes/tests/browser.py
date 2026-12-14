@@ -47,6 +47,21 @@ with sync_playwright() as pw:
             assert page.url == (base / loc).as_uri()
             width_ok()
             assert text("reprice") == "76 / 164" and "745.00" in text("diff")
+            assert [text(k) for k in ("effect", "rest", "net")] == [
+                "265.00",
+                "480.00",
+                "745.00",
+            ]
+            for order, first, count in [
+                ("money", "3", 3),
+                ("missing", "5", 1),
+                ("weight", "2", 8),
+            ]:
+                page.select_option("#ranking", order)
+                assert page.locator("#lines tr:first-child th").inner_text() == first
+                assert page.locator("#lines tr").count() == count
+                width_ok()
+            assert "2027-01-18" in page.inner_text("body")
             assert text("delta") == "+10 lb"
             dims()
             for k, cur, next in [
@@ -108,6 +123,25 @@ with sync_playwright() as pw:
         data = list(csv.DictReader(io.StringIO(d.value.path().read_text())))
         assert len(data) == 9811 and data[-1]["change_rows_delta_usd"] == "-65.40"
         assert data[-1]["dimension_flags"] == "L"
+        assert data[-1]["other_delta_usd"] == "" and data[-1]["floor_delta_usd"] == ""
+        page.fill("#sheet", "49,11,11,9,11,65.00,70.00,68.50\n49,10,8,12,5,,,")
+        assert [text(k) for k in ("effect", "rest", "net")] == [
+            "16.50",
+            "38.50",
+            "55.00",
+        ]
+        page.select_option("#ranking", "missing")
+        assert page.locator("#lines tr").count() == 1
+        with page.expect_download() as d:
+            page.click("#export")
+        data = list(csv.DictReader(io.StringIO(d.value.path().read_text())))
+        assert (
+            len(data) == 2
+            and data[0]["floor_delta_usd"] == "16.50"
+            and data[0]["other_delta_usd"] == "38.50"
+        )
+        page.fill("#sheet", "49,10,8,12,5,,,11")
+        assert page.is_visible("#bulkError") and not page.is_visible("#export")
         assert not page.evaluate("localStorage.length+sessionStorage.length")
         page.click(".logo")
         assert page.url == (base.parent / loc).as_uri()

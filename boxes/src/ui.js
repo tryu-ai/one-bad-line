@@ -95,9 +95,10 @@
       "Divisor 1–1,000. Measurements above zero through 50,000. Quantity 1–1,000,000. Quotes 0–1,000,000.",
     ),
     columns: t(
-      "只接受 5 列或 7 列。不得包含标识、括号或单位。",
-      "Use 5 or 7 columns. Do not include identifiers, quotes or unit labels.",
+      "只接受 5、7 或 8 列。不包含标识、引号或单位。",
+      "Use 5, 7 or 8 columns. No identifiers, quotation marks or unit labels.",
     ),
+    bridge: t("填第 8 列时需要同时提供第 6、7 列。", "Column 8 requires both columns 6 and 7."),
     limit: t("最多 10,000 行，1,500,000 字符。", "Limit 10,000 rows and 1,500,000 characters."),
     empty: t("请粘贴一批汇总数据，或重新加载示例。", "Paste carton counts or reload the sample."),
   };
@@ -276,13 +277,86 @@
             )
           : t("只统计重量发生变化的行。", "Only affected rows count.")),
     );
-    const sorted = rows.slice().sort((a, b) => b.delta * b.qty - a.delta * a.qty || a.row - b.row);
+    const view = value("ranking");
+    const split = E.separate(rows);
+    const poundsFirst = E.ranked(rows),
+      cash = E.ranked(rows, "money");
+    const sorted =
+      view === "money" ? cash : view === "weight" ? poundsFirst : E.ranked(rows, "missing");
+    hide("bridgeStats", !split.known);
+    put(
+      "coverage",
+      t(
+        "受影响的 " +
+          fmt(x.change) +
+          " 件中，" +
+          fmt(split.known) +
+          " 件三价齐全，" +
+          fmt(split.need) +
+          " 件缺价，未参与拆分。只在第 7、8 列仅计费重量不同的前提下成立。",
+        fmt(split.known) +
+          " of " +
+          fmt(x.change) +
+          " affected units have all three prices. " +
+          fmt(split.need) +
+          " excluded for missing prices. Columns 7 and 8 must differ only in billed weight.",
+      ),
+    );
+    put("effect", E.dollars(split.floor));
+    put("rest", E.dollars(split.other));
+    put("net", E.dollars(split.net));
+    const biggest = cash[0],
+      most = poundsFirst[0];
+    let guide = t(
+      "可先按多计总磅数补齐三价，缺价不会被当作零。",
+      "Use extra pounds to request missing quotes. Missing costs never count as zero.",
+    );
+    if (!x.change)
+      guide = t(
+        "没有因这项下限多计磅数的行。仍需查看需单核的货。",
+        "No row gains billed pounds from this floor. Check out-of-scope units separately.",
+      );
+    else if (biggest) {
+      guide = t(
+        "按总磅数，先看第 " +
+          most.row +
+          " 行。三价齐全的行中，按下限影响从大到小排，首行是第 " +
+          biggest.row +
+          " 行，差额 " +
+          E.dollars(biggest.floorCost) +
+          " 美元。",
+        "Most added pounds at row " +
+          most.row +
+          ". Among complete rows, the largest signed floor effect is at row " +
+          biggest.row +
+          " ($" +
+          E.dollars(biggest.floorCost) +
+          "). ",
+      );
+      if (split.negative)
+        guide += t(
+          "有 " + fmt(split.negative) + " 件下限影响为负，先核实价格、折扣和服务是否一致。",
+          fmt(split.negative) +
+            " units have a negative effect. Verify rates, discounts and service.",
+        );
+      if (split.need)
+        guide += t("补齐缺价后排名可能改变。", "Missing prices could change the ranking.");
+    }
+    put("priority", guide);
     const preview = sorted.slice(0, 60);
     put(
       "sort",
       t(
-        "按多计总磅数排列，显示 " + preview.length + " 行。明细按输入行号导出。",
-        "Ranked by extra pounds, showing " + preview.length + " rows. CSV preserves input order.",
+        "当前视图显示 " +
+          preview.length +
+          " / " +
+          sorted.length +
+          " 行。下载仍包含全部输入行，保留原顺序。",
+        "Showing " +
+          preview.length +
+          " / " +
+          sorted.length +
+          " rows in this view. CSV keeps all rows in original order.",
       ),
     );
     const fragment = document.createDocumentFragment();
@@ -296,6 +370,7 @@
         r.low ?? "—",
         r.high ?? "—",
         r.status === "outside" ? "—" : r.delta,
+        r.floorCost === null ? "—" : E.dollars(r.floorCost),
         r.status === "change" && r.diff !== null ? E.dollars(r.diff) : "—",
       ];
       for (const [i, cell] of data.entries()) {
@@ -317,6 +392,7 @@
     batch();
   }
   for (const key of ["sheet", "bulkUnit", "bulkDiv"]) $(key).oninput = edit;
+  $("ranking").onchange = batch;
   $("choose").onclick = () => $("local").click();
   $("local").onchange = async () => {
     const data = $("local").files[0];
@@ -361,6 +437,7 @@
     $("sheet").value = EXAMPLE;
     $("bulkUnit").value = "us";
     $("bulkDiv").value = 139;
+    $("ranking").value = "weight";
     edit();
   };
   $("clear").onclick = () => {

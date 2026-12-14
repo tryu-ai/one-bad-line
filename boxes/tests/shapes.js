@@ -154,7 +154,10 @@ for (const row of [
   "1,2,-3,4,3",
   "0,3,2,1,1",
   "1,2,3,1e4,100",
-  "1,2,3,4,5,6,7,8",
+  "1,2,3,4,5,6,7,8,9",
+  "1,2,3,4,5,,,8",
+  "1,2,3,4,5,1,2,3.001",
+  "1,2,3,4,5,6,7,=8",
   "2,3,4,5,6,7,",
   "2,3,4,5,6,1.002,1",
   "a,b,c,d,e",
@@ -163,3 +166,58 @@ for (const row of [
   assert.throws(() => E.parse(row, false, 139));
 assert.throws(() => sample(1, 1, 1, 1, 0));
 console.log("Boundary, conversion and aggregate checks OK");
+
+const list = E.parse(
+  require("node:fs").readFileSync(require("node:path").join(__dirname, "../example.csv"), "utf8"),
+  false,
+  139,
+);
+assert.deepEqual(E.separate(list), {
+  known: 60,
+  need: 16,
+  negative: 0,
+  floor: 26500n,
+  other: 48000n,
+  net: 74500n,
+});
+assert.deepEqual(
+  E.ranked(list, "money").map((q) => q.row),
+  [3, 2, 7],
+);
+assert.deepEqual(
+  E.ranked(list, "missing").map((q) => q.row),
+  [5],
+);
+assert.deepEqual(
+  E.ranked(list, "weight")
+    .slice(0, 2)
+    .map((q) => q.row),
+  [2, 3],
+);
+let tries = 0;
+for (const p of ["0", "0.01", "19.97", "25.00", "2222.22", "1000000"]) {
+  for (const q of ["0", "0.03", "20.00", "43.55", "1000000"]) {
+    for (const z of ["0", "0.02", "24.00", "64.50", "1000000"]) {
+      for (const n of [1, 2, 49, 1000000]) {
+        const x = E.parse(["49", "11", "11", "12", n, p, q, z].join(","), false, 139);
+        const item = E.separate(x);
+        const cents = (s) => BigInt(Math.round(Number(s) * 100));
+        assert.equal(item.floor, (cents(q) - cents(z)) * BigInt(n));
+        assert.equal(item.other, (cents(z) - cents(p)) * BigInt(n));
+        assert.equal(item.floor + item.other, E.total(x).difference);
+        assert.equal(item.known, n);
+        assert.equal(item.negative, Number(q) < Number(z) ? n : 0);
+        const out = E.output(x, 139).trim().split("\r\n")[1].split(",");
+        assert.deepEqual(out.slice(-3), [
+          E.dollars(cents(z)),
+          E.dollars(item.floor),
+          E.dollars(item.other),
+        ]);
+        tries++;
+      }
+    }
+  }
+}
+const ceiling = E.parse("49,10,8,12,1000000,0,1000000,0\n".repeat(10000), false, 139);
+assert.equal(E.dollars(E.separate(ceiling).floor), "10000000000000000.00");
+console.log(tries, "three-price decompositions, signed ranking and extreme totals OK");

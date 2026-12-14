@@ -93,15 +93,18 @@ def make(zh):
 <section class="panel" id="batch">
 <div class="chapter"><div><p class="kicker"><span>CSV</span> {t("只在本页计算", "Local calculations")}</p>
 <h2>{t("先找值得重报的货", "Which cartons need a fresh quote?")}</h2></div>
-<p>{t("只比较因最低计费重量发生变化的件。可选的两列报价可以反映多种调价因素，差额不能全部归因于这项变化。", "The quote subtotal only includes rows where the minimum changes billed pounds. Two quotes can differ for many reasons. Their gap does not isolate the rule change.")}</p>
+<p>{t("多计磅数最多的货，未必多花最多钱。试着用同一张表按金额排序，再看哪些行还缺报价。", "The most extra pounds may not cost the most. Switch the same list to dollars and see which rows still lack quotes.")}</p>
 </div>
 <div class="pair">
 <div class="formcard"><div class="inputs">
 <label>{t("本批单位", "Batch units")}<select id="bulkUnit"><option value="us">{t("英寸 / 磅", "in / lb")}</option><option value="metric">{t("厘米 / 千克", "cm / kg")}</option></select></label>
 {field("bulkDiv", t("本批除数 in³/lb", "Batch divisor in³/lb"), "139", "numeric")}</div>
-<label for="sheet">{t("三边、实重、件数，可选前后单件美元报价", "Three sides, weight, qty, optional USD quotes per unit")}</label>
+<label for="sheet">{t("三边、实重、件数，可选单件美元报价", "Three sides, weight, quantity, optional USD quotes per unit")}</label>
 <textarea id="sheet" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tip" rows="9">{read("example.csv").strip()}</textarea>
-<p class="muted" id="tip">{t("示例含虚构报价。用半角逗号或制表符。无表头也行。每行 5 列或 7 列，报价留空或成对填。不粘贴姓名、地址或运单。上限 10,000 行。", "Fictional sample quotes. Use comma or tab. Header optional. Each row has 5 or 7 values. Enter both quotes or neither. No names, addresses or shipment IDs. Limit 10,000 rows.")}</p>
+<p class="muted" id="tip">{t("以逗号或制表符分隔，可无表头。前 5 列必填。可加前后两价，再加新价表下按旧重量的单价。示例价格虚构。不填姓名、地址或运单号。最多 10,000 行。", "CSV or TSV, optional header. The first 5 columns are required. Add two prices, then optionally the new rate at the old weight. Sample prices are invented. No names, addresses or tracking IDs. Up to 10,000 rows.")}</p>
+<details class="brief"><summary>{t("怎样分清多计的重量和其他涨价？", "How can I isolate the cost of the new floor?")}</summary>
+<p>{t("第 6 列填旧账单价。第 7 列填新账单价。第 8 列假设其他条件都和第 7 列相同，只有计费磅数换回旧下限对应的磅数。三者均按每件美元计算。没有可靠的第 8 列就留空。", "Column 6 is the old price. Column 7 is the new price. For column 8 use the same terms as column 7 but substitute the old billed pounds. Use USD per unit throughout. Leave the last column blank if unknown.")}</p>
+<p>{t("下限影响 =（第 7 列 − 第 8 列）× 件数。其余变化 =（第 8 列 − 第 6 列）× 件数。只拆分受这项下限影响的件。改尺寸、除数、服务或单位后，三列报价都要重新核实。", "Floor effect = (7 − 8) × quantity. Other changes = (8 − 6) × quantity. Only rows with extra billed pounds qualify. Recheck all three prices after any change in measurements, divisor, service or units.")}</p></details>
 <div class="actions">{button("choose", t("本地导入 CSV / TSV", "Open CSV or TSV"), "button")}{button("example", t("重载示例", "Reset sample"))}{button("clear", t("清空", "Clear"))}</div>
 <input id="local" type="file" hidden accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" aria-label="{t("选择本地表格", "Select local file")}">
 <p class="muted" id="importInfo" role="status">{t("仅在本机读取，UTF-8 纯文本，最多 1.5 MB。导入会替换上方内容。", "Read locally as UTF-8 text, up to 1.5 MB. Import replaces the text above.")}</p>
@@ -113,9 +116,25 @@ def make(zh):
 <dl id="totals"></dl><p class="note" id="diff"></p>
 <p class="muted">{t("无变化只说明这项重量下限。费率、燃油、旺季、区域和其他费用都可能改变。", "Unchanged means this weight floor alone. Rates, fuel, demand, zone and other charges can still change.")}</p>
 </div></article></div>
-<div id="tableBlock"><div class="actions">{button("export", t("下载全部结果 CSV", "Download full CSV"), "button")}<p id="sort" class="muted"></p></div>
+<div id="tableBlock">
+<article class="breakout" id="money">
+<h3>{t("多计的重量，单独多花多少钱？", "How much is due to the new floor alone?")}</h3>
+<p id="coverage"></p>
+<div class="costs" id="bridgeStats">
+<div><span>{t("下限影响 USD", "Floor effect USD")}</span><b id="effect"></b></div>
+<div><span>{t("其余变化 USD", "Other changes USD")}</span><b id="rest"></b></div>
+<div><span>{t("三份价格齐全的行合计 USD", "Total for complete triples USD")}</span><b id="net"></b></div>
+</div>
+<p id="priority" role="status"></p></article>
+<div class="sortbar">
+<label>{t("查看顺序", "Preview order")}<select id="ranking">
+<option value="weight">{t("多计总磅数 · 全部", "Extra pounds · all")}</option>
+<option value="money">{t("下限影响 · 三价齐全", "Floor cost · all three prices")}</option>
+<option value="missing">{t("先补价格 · 受影响件", "Missing prices · affected")}</option>
+</select></label>
+{button("export", t("下载全部结果 CSV", "Download full CSV"), "button")}</div><p id="sort" role="status" class="muted"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="{t("逐行结果", "Line results")}">
-<table><thead><tr>{"".join(f'<th scope="col">{k}</th>' for k in t(["输入行", "件数", "外箱 in", "判断", "旧 lb", "新 lb", "每件多计 lb", "报价差额 USD"], ["Row", "Units", "Carton in", "Check", "Old lb", "New lb", "Extra lb/unit", "Quote Δ USD"]))}</tr></thead><tbody id="lines"></tbody></table>
+<table><thead><tr>{"".join(f'<th scope="col">{k}</th>' for k in t(["输入行", "件数", "外箱 in", "判断", "旧 lb", "新 lb", "每件多计 lb", "下限影响 USD", "报价差额 USD"], ["Row", "Units", "Carton in", "Check", "Old lb", "New lb", "Extra lb/unit", "Floor Δ USD", "Quote Δ USD"]))}</tr></thead><tbody id="lines"></tbody></table>
 </div></div></section>'''
         + study(t, stats)
         + foot(t)
@@ -160,7 +179,11 @@ def foot(t):
 <li>{t("包装类、运费一口价、按货运计价、零售、特殊协议、跨境、多件合并和非美国本土服务需另核。工具不会识别这些情况。", "Check packaging classifications, flat-rate, freight pricing, retail, negotiated exceptions, international, multi-piece and non-contiguous services independently. The tool cannot identify them.")}</li>
 <li>{t("按 2026 年 12 月 14 日看到的预告做情景测试，假设其他规则不变。以生效日的完整条款、实际测量和账户报价为准。", "Scenario based on the announcement reviewed December 14, 2026. Other rules are held fixed. Verify final terms on the effective date, measurements and your own account quotes.")}</li>
 </ul></div></div>
-<p class="muted">{t("核对出处可在", "To check the reference, visit")} <a href="https://www.ups.com/">UPS</a> {t("美国站查询 2027 UPS Daily Rates Information，并查看 2026 美国费率服务指南的包裹尺寸与其他收费部分。本站独立开发，与承运商无关联，无承运商价表或报价功能。", "US and look for 2027 UPS Daily Rates Information and the package measurement and other charges sections of the 2026 US Daily Rates guide. Independently developed. No affiliation, carrier tables or live quotes.")}</p>
+<h3 id="dates">{t("两次调整，分开发货日核对", "Two dates to check before shipping")}</h3>
+<p>{t("美国当地。仅对符合尺寸附加处理条件的普通单件瓦楞箱，比较这一项下限。两家收费和合同仍需分别询价。", "US local dates. Compare this minimum only for eligible ordinary single cartons subject to dimension-based handling. Check services and quotes separately.")}</p>
+<ul><li><strong>2026-12-21</strong> · <a href="https://www.ups.com/">UPS</a> {t("美国站的 2027 UPS Daily Rates Information。量取与分类先按 2026 年美国 Daily Rates 指南，待核实生效版。","US, 2027 UPS Daily Rates Information. Measurement and classification held at the 2026 US Daily Rates rules pending the final guide.")}</li>
+<li><strong>2027-01-18</strong> · <a href="https://www.fedex.com/en-us/shipping/rate-changes.html">FedEx</a> {t("美国站的尺寸附加处理下限。2027 预览指南第 129 页脚注 4，另见第 130、137 页。基础价调整日 1 月 4 日与本项不同。", "US dimension-based handling minimum. 2027 preview guide p. 129, note 4 and pp. 130, 137. Base rate changes have a separate January 4 date.")}</li></ul>
+<p class="muted">{t("本站独立开发，无承运商背书、价表或报价服务。按实际发货日、适用条款与合同复核。","Independent project. No carrier affiliation, rate tables or live quotes. Check the ship date, applicable terms and contract.")}</p>
 </section></main><footer class="shell"><div><strong>One Bad Line · {t("单箱与批量复核", "Carton screen")}</strong>
 <p>{t("页面本地计算，未嵌入统计。网站托管方可能记录访问。可下载 HTML 后离线使用。导出的 CSV 可能含你的数量和价格。", "No embedded analytics. The host may log visits. Save this HTML file for offline calculations. Exported CSV files can contain quantities and prices.")}</p></div>
 <div><a href="{SOURCE}">{t("源码与验证", "Source & tests")}</a><p>tryu-ai · 2026-12-14</p></div></footer>
