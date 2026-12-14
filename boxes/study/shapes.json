@@ -1,0 +1,242 @@
+[
+  {
+    "divisor": 139,
+    "total": 23131,
+    "trigger": 14022,
+    "affected": 7368,
+    "without_length": 741,
+    "delta_counts": {
+      "0": 6654,
+      "1": 116,
+      "2": 120,
+      "3": 112,
+      "4": 115,
+      "5": 120,
+      "6": 108,
+      "7": 110,
+      "8": 126,
+      "9": 120,
+      "10": 6321
+    },
+    "trigger_mix": {
+      "G": 152,
+      "GL": 2921,
+      "GLW": 234,
+      "GW": 522,
+      "L": 3472,
+      "W": 67
+    },
+    "maxima": {
+      "all": {
+        "min_side": 11,
+        "example": [
+          49,
+          11,
+          11
+        ],
+        "weight": 43,
+        "delta": 7
+      },
+      "length_only": {
+        "min_side": 11,
+        "example": [
+          49,
+          11,
+          11
+        ],
+        "weight": 43,
+        "delta": 7
+      },
+      "shorter": {
+        "min_side": 7,
+        "example": [
+          32,
+          30,
+          7
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "girth_only": {
+        "min_side": 7,
+        "example": [
+          32,
+          30,
+          7
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "width_only": {
+        "min_side": 6,
+        "example": [
+          31,
+          31,
+          6
+        ],
+        "weight": 42,
+        "delta": 8
+      }
+    }
+  },
+  {
+    "divisor": 166,
+    "total": 23131,
+    "trigger": 14022,
+    "affected": 8387,
+    "without_length": 965,
+    "delta_counts": {
+      "0": 5635,
+      "1": 127,
+      "2": 118,
+      "3": 126,
+      "4": 120,
+      "5": 130,
+      "6": 138,
+      "7": 123,
+      "8": 139,
+      "9": 140,
+      "10": 7226
+    },
+    "trigger_mix": {
+      "G": 263,
+      "GL": 3556,
+      "GLW": 267,
+      "GW": 635,
+      "L": 3599,
+      "W": 67
+    },
+    "maxima": {
+      "all": {
+        "min_side": 12,
+        "example": [
+          49,
+          12,
+          12
+        ],
+        "weight": 43,
+        "delta": 7
+      },
+      "length_only": {
+        "min_side": 12,
+        "example": [
+          49,
+          12,
+          12
+        ],
+        "weight": 43,
+        "delta": 7
+      },
+      "shorter": {
+        "min_side": 9,
+        "example": [
+          32,
+          28,
+          9
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "girth_only": {
+        "min_side": 9,
+        "example": [
+          32,
+          28,
+          9
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "width_only": {
+        "min_side": 6,
+        "example": [
+          31,
+          31,
+          6
+        ],
+        "weight": 35,
+        "delta": 10
+      }
+    }
+  },
+  {
+    "divisor": 200,
+    "total": 23131,
+    "trigger": 14022,
+    "affected": 9600,
+    "without_length": 1344,
+    "delta_counts": {
+      "0": 4422,
+      "1": 144,
+      "2": 155,
+      "3": 141,
+      "4": 127,
+      "5": 156,
+      "6": 147,
+      "7": 139,
+      "8": 156,
+      "9": 147,
+      "10": 8288
+    },
+    "trigger_mix": {
+      "G": 501,
+      "GL": 4314,
+      "GLW": 298,
+      "GW": 776,
+      "L": 3644,
+      "W": 67
+    },
+    "maxima": {
+      "all": {
+        "min_side": 21,
+        "example": [
+          22,
+          21,
+          21
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "length_only": {
+        "min_side": 14,
+        "example": [
+          49,
+          14,
+          14
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "shorter": {
+        "min_side": 21,
+        "example": [
+          22,
+          21,
+          21
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "girth_only": {
+        "min_side": 21,
+        "example": [
+          22,
+          21,
+          21
+        ],
+        "weight": 49,
+        "delta": 1
+      },
+      "width_only": {
+        "min_side": 6,
+        "example": [
+          31,
+          31,
+          6
+        ],
+        "weight": 29,
+        "delta": 10
+      }
+    }
+  }
+]

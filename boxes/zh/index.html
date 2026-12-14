@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>这箱货多算几磅？ · 单箱与批量复核</title>
+<meta name="description" content="试试 49 英寸的长箱。单件或批量筛查最低计费重量变化，按自己的报价算差额。">
+<link rel="canonical" href="https://tryu-ai.github.io/one-bad-line/boxes/zh/"><link rel="alternate" hreflang="zh-Hans" href="https://tryu-ai.github.io/one-bad-line/boxes/zh/"><link rel="alternate" hreflang="en" href="https://tryu-ai.github.io/one-bad-line/boxes/">
+<meta property="og:title" content="这箱货多算几磅？"><meta property="og:description" content="试试 49 英寸的长箱。单件或批量筛查最低计费重量变化，按自己的报价算差额。"><meta property="og:type" content="website"><meta property="og:url" content="https://tryu-ai.github.io/one-bad-line/boxes/zh/">
+<meta property="og:image" content="https://tryu-ai.github.io/one-bad-line/boxes/preview-zh.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23132b31' d='M0 0H40V40H0Z'/%3E%3Cpath fill='%23f5b25f' d='M6 12L20 5L34 12V29L20 36L6 29Z'/%3E%3Cpath fill='none' stroke='%23132b31' stroke-width='2' d='M6 12L20 19L34 12 M20 19V36'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #132b31;
+  --paper: #f6f5ed;
+  --teal: #096450;
+  --orange: #a53614;
+  --orange2: #ed6139;
+  --line: #cdd6ce;
+  --soft: #506363;
+  --white: #fffef9;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color-scheme: light;
+}
+html {
+  scroll-padding-top: 1rem;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  font:
+    17px/1.55 system-ui,
+    "PingFang SC",
+    "Microsoft Yahei",
+    sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+fieldset {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.8rem, 5.25vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+}
+h2 {
+  font-size: clamp(2rem, 3.7vw, 3.3rem);
+  line-height: 1.09;
+  letter-spacing: -0.046em;
+}
+h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+:lang(zh) h1,
+:lang(zh) h2 {
+  line-height: 1.17;
+  letter-spacing: -0.035em;
+}
+a {
+  color: var(--teal);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary,
+select,
+input[type="range"] {
+  cursor: pointer;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border: 1px solid transparent;
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 0.45rem;
+  font-size: 1rem;
+  font-weight: 650;
+  text-decoration: none;
+  line-height: 1.25;
+}
+.button {
+  background: var(--ink);
+  color: white;
+}
+.quiet {
+  background: transparent;
+  color: var(--teal);
+  border-color: var(--line);
+}
+.quiet:hover,
+.button:hover,
+.chip:hover {
+  background: var(--teal);
+  color: white;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #b43900;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -200px;
+  z-index: 4;
+  background: white;
+  padding: 0.8rem;
+}
+.skip:focus {
+  top: 10px;
+}
+.shell {
+  max-width: 1224px;
+  margin-inline: auto;
+  width: 91%;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.top,
+.logo,
+.actions,
+nav,
+.resulttop,
+.linebuttons,
+.legend,
+.presets {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.top,
+nav,
+.resulttop,
+.legend,
+.linebuttons {
+  justify-content: space-between;
+}
+.top {
+  min-height: 78px;
+}
+.top a {
+  font-weight: 640;
+  color: var(--ink);
+  font-size: 1rem;
+  padding-block: 0.6rem;
+  text-decoration: none;
+}
+nav {
+  gap: 2.1rem;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+.top .logo {
+  font-size: 1.22rem;
+  gap: 10px;
+  letter-spacing: -0.045em;
+}
+.mark {
+  display: block;
+  width: 31px;
+  height: 31px;
+  border-radius: 6px;
+  background: var(--ink);
+  padding: 7px 5px;
+  position: relative;
+}
+.mark b {
+  display: block;
+  height: 100%;
+  border-block: 3px solid var(--white);
+}
+.mark:before,
+.mark:after {
+  position: absolute;
+  top: 14px;
+  left: 5px;
+  content: "";
+  width: 11px;
+  height: 3px;
+  background: white;
+}
+.mark:after {
+  left: 20px;
+  background: #ff926b;
+  top: 13px;
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+}
+#locale {
+  font-family: var(--mono);
+  font-size: 0.96rem;
+  color: var(--teal);
+}
+.intro,
+.chapter,
+.pair {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(25px, 6vw, 96px);
+}
+.intro {
+  padding-block: clamp(38px, 5vw, 80px) 5rem;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+.kicker {
+  font-size: 0.92rem;
+  font-weight: 680;
+  color: var(--teal);
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.kicker span {
+  font: 700 0.91rem/1 var(--mono);
+  border: 1px solid;
+  padding: 0.32rem 0.45rem;
+  border-radius: 4px;
+}
+.lede {
+  font-size: clamp(1.13rem, 1.4vw, 1.32rem);
+  line-height: 1.5;
+  max-width: 43ch;
+}
+.demo-result {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+  padding: 1.15rem 0;
+}
+.small,
+.muted,
+.legend,
+.tickethead,
+footer,
+.chapter > p {
+  color: var(--soft);
+}
+.small,
+.muted,
+.legend,
+.tickethead,
+footer {
+  font-size: 0.92rem;
+}
+.demo-result strong {
+  font-size: clamp(1.32rem, 2.05vw, 1.9rem);
+  font-weight: 680;
+  letter-spacing: -0.04em;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 6px 12px;
+  border-radius: 1.3rem;
+  font-size: 0.94rem;
+  font-weight: 720;
+  line-height: 1.2;
+  margin-block: 0.15rem;
+}
+.pass {
+  color: #00533e;
+  background-color: #ccebd9;
+}
+.fail {
+  color: #8b2707;
+  background-color: #ffdfce;
+}
+.caution {
+  color: #704200;
+  background: #ffe6a9;
+}
+#demoHint {
+  font-size: 1.025rem;
+  min-height: 3.4rem;
+}
+.actions {
+  gap: 0.95rem 1.4rem;
+}
+.actions a:not(.button) {
+  font-weight: 650;
+  font-size: 1rem;
+}
+.ticket,
+.result {
+  background: var(--white);
+  border: 1px solid #bac9bf;
+  box-shadow: 0 5px 0 #e1e5db;
+  border-radius: 1rem;
+}
+.ticket {
+  justify-self: end;
+  width: 100%;
+  max-width: 510px;
+  padding: clamp(19px, 3vw, 36px);
+  position: relative;
+  transform: rotate(1.2deg);
+}
+.tickethead,
+.invoice {
+  display: grid;
+  grid-template-columns: 3.1rem repeat(10, 1fr);
+  gap: clamp(5px, 0.69vw, 9px);
+  align-items: center;
+}
+.tickethead {
+  border-bottom: 2px dashed var(--line);
+  font: 650 0.92rem/1.2 var(--mono);
+  padding-bottom: 0.95rem;
+}
+.tickethead span:nth-child(2) {
+  grid-column: 2/10;
+  text-align: center;
+}
+.tickethead span:last-child {
+  grid-column: 10/12;
+  text-align: right;
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  gap: clamp(5px, 0.58vw, 8px);
+  margin: 1.2rem 0 0.95rem;
+}
+.invoice span {
+  font: 550 0.94rem/1 var(--mono);
+  color: var(--soft);
+}
+.invoice.hit span {
+  color: var(--orange);
+  font-weight: 800;
+}
+.invoice i,
+.legend i {
+  background: #d2e5db;
+  height: clamp(15px, 1.65vw, 23px);
+  border-radius: 4px;
+  display: block;
+  position: relative;
+}
+i.bad {
+  background: var(--orange2);
+}
+.bad:before,
+.bad:after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 27%;
+  width: 46%;
+  height: 2px;
+  top: calc(50% - 1px);
+  background: #561a05;
+  transform: rotate(42deg);
+}
+.bad:after {
+  transform: rotate(-42deg);
+}
+.legend {
+  gap: 0.4rem 0.7rem;
+  line-height: 1.35;
+}
+.legend i {
+  display: inline-block;
+  width: 16px;
+  height: 14px;
+  vertical-align: -1px;
+}
+.slide {
+  margin-top: 1.3rem;
+  padding-top: 1.12rem;
+  border-top: 2px dashed var(--line);
+}
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 6px 0 8px;
+  accent-color: var(--teal);
+}
+.linebuttons {
+  gap: 3px;
+}
+.linebuttons button {
+  padding: 6px 10px;
+  font-size: 0.94rem;
+  min-height: 38px;
+}
+.panel {
+  border-top: 2px solid var(--ink);
+  padding: 3.3rem 0 4.5rem;
+}
+.chapter {
+  margin: 0 0 2.1rem;
+  align-items: end;
+}
+.chapter h2 {
+  margin-top: 1.1rem;
+}
+.chapter > p {
+  font-size: 1.06rem;
+}
+.pair {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: clamp(1.4rem, 4vw, 4.25rem);
+  margin-bottom: 2.2rem;
+}
+.formcard,
+.result {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.formcard {
+  gap: 0.92rem;
+}
+.formcard > label + select {
+  margin-top: -0.55rem;
+}
+label,
+legend {
+  font-weight: 650;
+  font-size: 0.99rem;
+  display: block;
+  min-width: 0;
+}
+input:not([type="range"]),
+textarea,
+select {
+  background: #fff;
+  border: 1px solid #839696;
+  display: block;
+  font-size: 1.06rem;
+  min-height: 46px;
+  border-radius: 6px;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  min-width: 0;
+  font-weight: 510;
+  line-height: 1.35;
+}
+label input,
+textarea,
+select {
+  margin-top: 5px;
+}
+input[aria-invalid] {
+  border: 2px solid var(--orange);
+}
+textarea,
+pre {
+  font-family: var(--mono);
+}
+textarea {
+  resize: vertical;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+small {
+  color: var(--soft);
+  font: 0.84rem var(--mono);
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  font-size: 1.18rem;
+  margin-bottom: 0.8rem;
+  padding: 0;
+}
+fieldset ~ fieldset,
+.optional {
+  border-top: 1px solid var(--line);
+  padding-top: 1.1rem;
+}
+fieldset ~ fieldset legend {
+  float: left;
+  margin-top: 0.15rem;
+}
+fieldset ~ fieldset .inputs {
+  clear: left;
+}
+.formcard .muted {
+  margin: 0.05rem 0;
+}
+fieldset .muted,
+.optional .muted,
+#limits {
+  margin-top: 0.6rem;
+}
+#mixNote {
+  font-weight: 625;
+}
+.result {
+  padding: clamp(19px, 2.6vw, 34px);
+}
+.resulttop {
+  border-bottom: 1px dashed #9bb4a8;
+  padding-bottom: 1rem;
+  margin-bottom: 1.4rem;
+  font-size: 0.95rem;
+  font-weight: 670;
+  gap: 0.45rem;
+}
+.big {
+  font-size: clamp(2rem, 4vw, 3.95rem);
+  font-weight: 665;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+  margin: 0.65rem 0;
+}
+#gap {
+  font-size: clamp(1.7rem, 3.45vw, 3.1rem);
+}
+#effective,
+#vs {
+  color: var(--soft);
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  font-size: 1rem;
+  margin: 1rem 0;
+}
+dd,
+dt {
+  margin: 0;
+  border-bottom: 1px solid #e1e5db;
+  padding: 0.52rem 0;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  font-weight: 650;
+  text-align: right;
+}
+.note,
+.error {
+  padding: 1.05rem 1.2rem;
+  border-radius: 8px;
+  background: #e0f2e9;
+  color: #123b32;
+  margin: 1.2rem 0;
+}
+.error {
+  background: #ffebe3;
+  color: #852509;
+  margin: 0;
+}
+.result .actions {
+  margin: 0.95rem 0;
+  gap: 0.5rem;
+}
+details {
+  border-block-start: 1px solid #b2c3b8;
+}
+details:last-child {
+  border-block-end: 1px solid #b2c3b8;
+}
+summary {
+  font-weight: 675;
+  padding-block: 1rem;
+  color: var(--teal);
+}
+#credits {
+  margin: 0.5rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+#credits summary {
+  font-size: 1rem;
+}
+#creditResult {
+  font-size: 1.14rem;
+  font-weight: 680;
+}
+.inner,
+.explainer,
+.sources {
+  display: grid;
+  gap: 1rem;
+  padding: 0 0 1.3rem;
+  max-width: 88ch;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scroll,
+pre {
+  overflow: auto;
+  max-width: 100%;
+  padding: 0.35rem 0;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+caption {
+  text-align: left;
+  font-weight: 650;
+}
+td,
+th {
+  padding: 0.48rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+th:first-child {
+  text-align: left;
+}
+pre {
+  font-size: 0.93rem;
+  background: var(--ink);
+  color: white;
+  padding: 1rem;
+  margin: 0;
+  border-radius: 0.6rem;
+}
+.presets {
+  gap: 0.6rem;
+  margin-block: 0.7rem;
+}
+.chip {
+  border: 1px solid #9db4a9;
+  background: var(--white);
+  color: var(--teal);
+  border-radius: 1.5rem;
+}
+.chip[aria-pressed="true"] {
+  color: white;
+  background: var(--teal);
+}
+#scenario {
+  margin: 1rem 0 1.75rem;
+}
+.compare {
+  margin: 1.25rem 0;
+}
+.compare p {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 1rem 0 0.45rem;
+}
+.track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background: #e9eee7;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track:after {
+  content: "";
+  width: 1px;
+  height: 100%;
+  background: #758b87;
+  position: absolute;
+  left: 50%;
+}
+.gain,
+.loss {
+  height: 100%;
+  position: absolute;
+  left: 50%;
+  background: var(--teal);
+}
+.loss {
+  left: auto;
+  right: 50%;
+  background: var(--orange2);
+}
+#possible {
+  margin-bottom: 0.75rem;
+}
+.sources {
+  font-size: 0.98rem;
+  color: #435756;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+footer {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr;
+  gap: 2rem;
+  padding: 2.4rem 0;
+}
+footer p {
+  max-width: 60ch;
+  margin-top: 0.6rem;
+}
+footer div + div {
+  text-align: right;
+}
+
+@media (max-width: 1060px) {
+  .intro {
+    gap: 2.4rem;
+  }
+  .ticket {
+    transform: none;
+  }
+  .tickethead,
+  .invoice {
+    grid-template-columns: 2.35rem repeat(10, 1fr);
+  }
+  .tickethead,
+  .legend {
+    font-size: 0.84rem;
+  }
+  .linebuttons button {
+    padding: 6px;
+    font-size: 0.89rem;
+  }
+  .intro .actions {
+    gap: 0.8rem;
+  }
+  .result .actions > * {
+    font-size: 0.94rem;
+  }
+}
+@media (max-width: 820px) {
+  .intro,
+  .pair,
+  .chapter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell {
+    max-width: 650px;
+  }
+  .intro {
+    gap: 1.5rem;
+    padding-bottom: 3rem;
+  }
+  .ticket {
+    max-width: 100%;
+  }
+  .hero {
+    gap: 1.25rem;
+  }
+  .hero .lede {
+    max-width: 100%;
+  }
+  .hero h1 {
+    font-size: clamp(2.68rem, 9.2vw, 4.5rem);
+  }
+  .demo-result strong {
+    font-size: 1.65rem;
+  }
+  .panel {
+    padding-block: 2.6rem;
+  }
+  .chapter {
+    gap: 1rem;
+  }
+  .pair {
+    gap: 1.7rem;
+  }
+  .tickethead,
+  .invoice {
+    grid-template-columns: 2.55rem repeat(10, 1fr);
+    gap: 8px;
+  }
+  .grid {
+    gap: 6px;
+  }
+  .invoice i {
+    height: 20px;
+  }
+  .ticket {
+    padding: 24px;
+  }
+  .big,
+  #gap {
+    font-size: clamp(2rem, 7.8vw, 3rem);
+  }
+  #demoHint {
+    min-height: 0;
+  }
+  .chapter > p {
+    max-width: 56ch;
+  }
+  .linebuttons button {
+    padding: 6px 14px;
+    font-size: 1rem;
+  }
+  .top {
+    min-height: 67px;
+  }
+  nav {
+    gap: 1.2rem;
+  }
+}
+@media (max-width: 580px) {
+  .top {
+    gap: 0.25rem 1rem;
+    position: relative;
+    padding: 4px 0;
+  }
+  .top .logo {
+    font-size: 1.1rem;
+  }
+  .mark {
+    zoom: 0.92;
+  }
+  nav {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 1.3rem;
+  }
+  #locale {
+    position: absolute;
+    right: 0;
+    top: 9px;
+  }
+  .top nav a {
+    font-size: 0.96rem;
+    padding-block: 0.35rem 0.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.3rem, 9.4vw, 3.1rem);
+  }
+  .hero {
+    gap: 1.05rem;
+  }
+  .intro {
+    padding-top: 1.6rem;
+  }
+  .lede {
+    font-size: 1.09rem;
+  }
+  .small,
+  .legend,
+  .tickethead {
+    font-size: 0.855rem;
+  }
+  .demo-result {
+    gap: 0.45rem;
+    padding: 0.75rem 0;
+  }
+  .demo-result strong {
+    font-size: 1.38rem;
+  }
+  .badge {
+    font-size: 0.875rem;
+    padding: 5px 9px;
+  }
+  #demoHint,
+  .chapter > p {
+    font-size: 1rem;
+  }
+  .intro .actions > * {
+    font-size: 0.94rem !important;
+  }
+  .actions .button {
+    padding: 9px 12px;
+    gap: 0.5rem;
+  }
+  .ticket {
+    padding: 16px;
+  }
+  .tickethead,
+  .invoice {
+    grid-template-columns: 2.13rem repeat(10, 1fr);
+    gap: 4px;
+  }
+  .tickethead {
+    padding-bottom: 0.72rem;
+  }
+  .grid {
+    gap: 5px;
+    margin: 1rem 0 0.75rem;
+  }
+  .invoice i {
+    height: 16px;
+  }
+  .linebuttons button {
+    padding: 6px 8px;
+    font-size: 0.9rem;
+  }
+  .legend {
+    font-size: 0.8rem;
+    gap: 0.25rem;
+  }
+  .legend i {
+    width: 13px;
+    height: 12px;
+  }
+  .panel {
+    padding: 2.1rem 0;
+  }
+  .chapter {
+    margin-bottom: 1.5rem;
+  }
+  .inputs {
+    gap: 0.8rem;
+  }
+  .result {
+    padding: 16px;
+  }
+  dl {
+    font-size: 0.94rem;
+  }
+  label {
+    font-size: 0.96rem;
+  }
+  input:not([type="range"]),
+  textarea,
+  select {
+    font-size: 1rem;
+    padding-inline: 0.58rem;
+  }
+  .result .actions button {
+    padding-inline: 11px;
+  }
+  footer {
+    grid-template-columns: 1fr;
+  }
+  footer div + div {
+    text-align: left;
+  }
+  .chip {
+    font-size: 0.91rem;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 355px) {
+  .linebuttons button {
+    font-size: 0.8rem;
+    padding: 4px 6px;
+  }
+  .intro .actions {
+    gap: 0.45rem;
+  }
+  .intro .actions > * {
+    font-size: 0.84rem !important;
+  }
+  .demo-result strong {
+    font-size: 1.14rem;
+  }
+  .small,
+  .legend {
+    font-size: 0.77rem;
+  }
+  .inputs {
+    gap: 0.7rem 0.4rem;
+  }
+  label {
+    font-size: 0.9rem;
+  }
+  .inputs select {
+    padding-inline: 4px;
+  }
+}
+@page {
+  size: A4;
+  margin: 13mm;
+}
+@media print {
+  * {
+    box-shadow: none !important;
+    transform: none !important;
+    print-color-adjust: exact;
+  }
+  body {
+    background: white;
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  .shell {
+    width: 100%;
+    max-width: none;
+  }
+  header,
+  nav,
+  .actions,
+  button,
+  .intro,
+  .presets,
+  .sources,
+  footer,
+  .error,
+  #evidence,
+  #check > details {
+    display: none !important;
+  }
+  body[data-print="cost"] #check,
+  body[data-print="check"] #cost {
+    display: none;
+  }
+  .panel {
+    border: none;
+    page-break-before: always;
+    padding: 0;
+  }
+  #check,
+  body[data-print] .panel {
+    page-break-before: avoid;
+  }
+  .chapter {
+    display: block;
+    margin-bottom: 10pt;
+  }
+  .chapter > p {
+    font-size: 9pt;
+    margin-top: 5pt;
+  }
+  .chapter h2 {
+    font-size: 18pt;
+    margin-top: 4pt;
+  }
+  .kicker,
+  .kicker span {
+    font-size: 8pt;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 12pt;
+    align-items: start;
+  }
+  .formcard {
+    gap: 5pt;
+  }
+  .result {
+    padding: 9pt;
+    border-radius: 0.45rem;
+  }
+  .resulttop {
+    font-size: 8pt;
+    margin-bottom: 6pt;
+    padding-bottom: 4pt;
+  }
+  h3,
+  legend,
+  #creditResult {
+    font-size: 10pt;
+  }
+  .big,
+  #gap {
+    font-size: 18pt;
+    margin: 3pt 0;
+  }
+  label,
+  .badge,
+  .small,
+  small,
+  .muted,
+  .formcard > p,
+  dl,
+  summary {
+    font-size: 8.3pt;
+  }
+  .badge {
+    padding: 3pt 6pt;
+    min-height: 0;
+  }
+  select,
+  input:not([type="range"]),
+  textarea {
+    font-size: 9pt;
+    padding: 3pt 4pt;
+    min-height: 0;
+    appearance: none;
+    margin-top: 3pt;
+  }
+  .inputs,
+  .inner {
+    gap: 5pt;
+  }
+  .inner {
+    padding-bottom: 5pt;
+  }
+  .compare,
+  dl,
+  .note,
+  #credits,
+  #scenario {
+    margin: 6pt 0;
+  }
+  .compare p {
+    margin: 3pt 0;
+  }
+  .track {
+    height: 5px;
+  }
+  dd,
+  dt {
+    padding: 3pt 0;
+  }
+  .note {
+    padding: 6pt;
+  }
+  .formcard > label + select {
+    margin-top: 0;
+  }
+  fieldset ~ fieldset,
+  .optional {
+    padding-top: 6pt;
+  }
+  legend {
+    margin-bottom: 5pt;
+  }
+  summary {
+    padding: 6pt 0;
+  }
+  #credits:not([open]) {
+    display: none;
+  }
+  .panel:after {
+    display: block;
+    content: "One Bad Line · tryu-ai.github.io/one-bad-line/ · 2026-12-14";
+    font: 8pt var(--mono);
+    color: var(--soft);
+    padding-top: 5pt;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.tickethead span:first-child {
+  white-space: nowrap;
+}
+.rowFeedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#rollup {
+  display: none;
+  font-size: 0.83rem;
+}
+@media (max-width: 820px) {
+  #rollup {
+    display: inline-flex;
+  }
+  .tickethead span:first-child {
+    grid-column: 1/3;
+  }
+  .tickethead span:nth-child(2) {
+    grid-column: 3/10;
+  }
+}
+@media print {
+  #rollup {
+    display: none;
+  }
+  details[open] .inner .muted {
+    font-size: 8pt;
+  }
+  #hist {
+    height: 48pt;
+  }
+}
+
+.lead {
+  padding: 3.6rem 0 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 5vw;
+  align-items: center;
+}
+.lead h1 {
+  font-size: clamp(2.8rem, 4.65vw, 4.4rem);
+  margin: 1.4rem 0;
+  letter-spacing: -0.055em;
+}
+.lead .lede {
+  font-size: clamp(1.13rem, 1.62vw, 1.36rem);
+  max-width: 41ch;
+  line-height: 1.44;
+}
+.lead .muted {
+  margin-top: 1.1rem;
+  max-width: 53ch;
+  font-size: 0.99rem;
+}
+.boxcheck {
+  padding: 1.35rem 0 2rem;
+}
+.boxcheck .pair {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 5vw;
+}
+.boxcheck .presets {
+  margin-bottom: 2rem;
+  padding-bottom: 1.8rem;
+  border-bottom: 1px solid #b0c4b9;
+}
+.boxcheck h2 {
+  font-size: clamp(1.55rem, 2.3vw, 2.1rem);
+}
+.showcase {
+  border-radius: 1rem;
+  padding: 1.4rem 1.65rem;
+  background: #142e33;
+  color: #eef6ee;
+  box-shadow: 0 6px 0 #c9d7ce;
+}
+.boxTop,
+.numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+#shape {
+  display: block;
+  width: 100%;
+  max-height: 225px;
+  fill: none;
+  margin: 0.15rem auto;
+}
+.boxTop {
+  font: 625 1.04rem/1.4 var(--mono);
+}
+#delta {
+  color: #132b31;
+  font:
+    700 1.16rem/1.1 system-ui,
+    sans-serif;
+  padding: 0.4rem 0.86rem;
+  border-radius: 1.8rem;
+  background: #f8bf79;
+}
+.numbers {
+  border-top: 1px solid #62807b;
+  padding-top: 1rem;
+  color: #b8d5cf;
+  font-size: 0.93rem;
+}
+.numbers b {
+  display: block;
+  color: white;
+  font-size: 2.08rem;
+  line-height: 1.14;
+  font-weight: 625;
+  letter-spacing: -0.04em;
+}
+.numbers span {
+  font-size: 2.45rem;
+  color: #ffcf87;
+  line-height: 1;
+}
+.numbers > div:last-child {
+  text-align: right;
+}
+#math {
+  margin: 0.5rem 0;
+}
+#math dd,
+#math dt {
+  padding: 0.38rem 0;
+}
+#cap {
+  margin: 0.8rem 0;
+}
+#batch .actions {
+  margin: 0.25rem 0 0.8rem;
+}
+#sheet {
+  font-size: 0.96rem;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+#tableBlock th,
+#tableBlock td {
+  font-size: 0.91rem;
+}
+#tableBlock .change {
+  background: #e1efe4;
+}
+#tableBlock .change td:nth-child(7) {
+  font-weight: 730;
+  color: var(--teal);
+}
+#tableBlock .outside {
+  color: var(--orange);
+}
+#sweep h3,
+#scope h3 {
+  margin-bottom: 0.8rem;
+}
+#scope h2 {
+  margin-bottom: 2rem;
+}
+#scope ul {
+  padding-left: 1rem;
+  margin: 0.5rem 0;
+}
+#scope li {
+  margin: 0.65rem 0;
+}
+#scope .pair,
+#sweep .pair {
+  gap: 2.75rem;
+  grid-template-columns: 1fr 1fr;
+}
+#sweep .scroll {
+  margin: 1.3rem 0;
+}
+#sweep .muted,
+#scope .muted {
+  max-width: 85ch;
+}
+#scope li,
+#sweep p {
+  font-size: 1.025rem;
+}
+@media (max-width: 920px) {
+  .lead {
+    gap: 1.8rem;
+  }
+  .showcase {
+    padding: 1.05rem;
+  }
+  .boxTop,
+  #delta {
+    font-size: 0.97rem;
+  }
+  .numbers b {
+    font-size: 1.6rem;
+  }
+}
+@media (max-width: 820px) {
+  .lead,
+  .boxcheck .pair,
+  #scope .pair,
+  #sweep .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .lead {
+    padding: 2.4rem 0 0;
+  }
+  .lead h1 {
+    margin: 1.1rem 0;
+  }
+  .lead .muted {
+    font-size: 0.92rem;
+  }
+  .boxcheck .presets {
+    gap: 0.48rem;
+    margin: 0 0 1.6rem;
+    padding-bottom: 1.4rem;
+  }
+  .boxcheck .pair {
+    margin-bottom: 0.6rem;
+  }
+  .lead .lede {
+    font-size: 1.13rem;
+  }
+  .numbers b {
+    font-size: 1.65rem;
+  }
+  .numbers {
+    padding-top: 0.68rem;
+  }
+}
+@media (max-width: 530px) {
+  .lead {
+    padding-top: 1.5rem;
+    gap: 1rem;
+  }
+  .lead .muted {
+    margin-top: 0.63rem;
+  }
+  .lead h1 {
+    font-size: clamp(2rem, 8.55vw, 2.7rem);
+    margin: 0.85rem 0;
+  }
+  #shape {
+    max-height: 144px;
+  }
+  .boxcheck .chip {
+    font-size: 0.88rem;
+    padding: 7px 12px;
+    min-height: 38px;
+  }
+  .boxcheck {
+    padding-top: 1.17rem;
+  }
+  .lead .kicker,
+  .lead .kicker span {
+    font-size: 0.82rem;
+  }
+  .numbers b {
+    font-size: 1.45rem;
+  }
+  nav {
+    gap: 1rem;
+  }
+  #reprice {
+    font-size: 1.9rem;
+  }
+  .inputs {
+    gap: 0.65rem;
+  }
+  .formcard {
+    gap: 0.72rem;
+  }
+  .formcard > .button {
+    font-size: 0.94rem;
+  }
+  #sheet {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 355px) {
+  .boxTop,
+  #delta {
+    font-size: 0.88rem;
+  }
+  .lead h1 {
+    font-size: 1.92rem;
+  }
+  nav {
+    gap: 0.67rem;
+  }
+  .top nav a {
+    font-size: 0.89rem;
+  }
+  .showcase {
+    padding: 0.8rem;
+  }
+  .numbers b {
+    font-size: 1.33rem;
+  }
+  .numbers {
+    font-size: 0.85rem;
+  }
+}
+@media print {
+  .panel:after {
+    content: "One Bad Line · Cartons · tryu-ai.github.io/one-bad-line/boxes/";
+  }
+  .panel {
+    page-break-before: auto;
+  }
+  .showcase {
+    background: var(--ink) !important;
+  }
+  .lead {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lead h1 {
+    font-size: 22pt;
+  }
+  #shape {
+    max-height: 114px;
+  }
+}
+</style></head><body>
+<a class="skip" href="#main">跳到内容</a>
+<header><div class="shell top"><a class="logo" href="../../zh/index.html"><span class="mark" aria-hidden="true"><b></b></span>One Bad Line</a>
+<nav aria-label="目录"><a href="#batch">批量筛查</a><a href="#sweep">箱型实验</a><a href="#scope">范围</a><a id="locale" lang="en" href="../index.html">English</a></nav></div></header>
+<main id="main" class="shell">
+<noscript>计算需开启 JavaScript。下方箱型实验与规则可以直接读。</noscript>
+<div class="lead"><div><p class="kicker"><span>40 → 50 LB</span> 2026.12.21 · 情景测试</p>
+<h1>这箱货多算几磅？</h1><p class="lede">实际只有 12 磅，一只长箱也可能多计 10 磅。再分别点选下面 11 英寸和 12 英寸的两种箱型。</p>
+<p class="muted">模拟一项尺寸附加处理的最低计费重量变化。美国本土单件普通瓦楞箱，按每日费率常用的 139 起算。仅供复核。 <a href="#scope">先核对范围</a></p></div>
+<article class="showcase" aria-label="重新设计包装前，先核算哪些箱子确实受影响">
+<div class="boxTop"><span id="inchLabel"></span><b id="delta"></b></div>
+<svg id="shape" aria-hidden="true" viewBox="0 0 520 230"></svg>
+<div class="numbers"><div>调整前计费<b id="before"></b></div><span aria-hidden="true">→</span><div>调整后计费<b id="after"></b></div></div>
+</article></div>
+<section class="boxcheck" id="single">
+<div class="presets"><button type="button" id="long" class="chip">轻长箱</button><button type="button" id="thin" class="chip">49 × 11 × 11</button><button type="button" id="thick" class="chip">49 × 12 × 12</button><button type="button" id="flat" class="chip">短而扁</button><button type="button" id="big" class="chip">需另核</button></div>
+<div class="pair">
+<div class="formcard"><h2>换自己的箱子</h2>
+<p class="muted">三个方向按真实外廓量，顺序不限。请选择正确的单位，切换单位会重新解释原值。</p>
+<div class="inputs">
+<label>本箱单位<select id="units"><option value="us">英寸 / 磅</option><option value="metric">厘米 / 千克</option></select></label>
+<label>体积重除数 in³/lb<input type="text" inputmode="numeric" id="divisor" value="139" autocomplete="off" placeholder=""></label></div>
+<div class="inputs">
+<label>第一边<input type="text" inputmode="decimal" id="len" value="49" autocomplete="off" placeholder=""></label><label>第二边<input type="text" inputmode="decimal" id="wid" value="10" autocomplete="off" placeholder=""></label><label>第三边<input type="text" inputmode="decimal" id="hgt" value="8" autocomplete="off" placeholder=""></label><label>实重<input type="text" inputmode="decimal" id="mass" value="12" autocomplete="off" placeholder=""></label>
+</div>
+<p class="muted">示例按钮会切回英寸、磅和除数 139。除数按合同填，例子可试 166 或 200。批量区单独设置。</p>
+<a class="button" href="#batch">筛查一批货 ↓</a>
+</div>
+<article class="result">
+<div id="singleError" class="error" role="alert" hidden></div>
+<div id="singleContent">
+<h3 id="outcome" aria-live="polite" aria-atomic="true"></h3>
+<dl id="math"></dl><p class="note" id="cap"></p>
+<p class="muted">外箱建议只表示尺寸分界，不能证明商品放得下。需验证真实外廓、装箱内径、填充及防护。请如实申报测量值。</p>
+</div>
+</article></div>
+</section>
+<section class="panel" id="batch">
+<div class="chapter"><div><p class="kicker"><span>CSV</span> 只在本页计算</p>
+<h2>先找值得重报的货</h2></div>
+<p>只比较因最低计费重量发生变化的件。可选的两列报价可以反映多种调价因素，差额不能全部归因于这项变化。</p>
+</div>
+<div class="pair">
+<div class="formcard"><div class="inputs">
+<label>本批单位<select id="bulkUnit"><option value="us">英寸 / 磅</option><option value="metric">厘米 / 千克</option></select></label>
+<label>本批除数 in³/lb<input type="text" inputmode="numeric" id="bulkDiv" value="139" autocomplete="off" placeholder=""></label></div>
+<label for="sheet">三边、实重、件数，可选前后单件美元报价</label>
+<textarea id="sheet" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tip" rows="9">length,width,height,weight,qty,quote_before,quote_after
+49,10,8,12,35,60.00,74.00
+49,11,11,12,20,65.00,75.00
+49,12,12,12,11,66.00,69.50
+32,30,7,9,16,,
+48,10,8,10,60,,
+31,31,6,12,5,70.00,81.00
+51,10,8,52,13,,
+60,30,20,8,4,,</textarea>
+<p class="muted" id="tip">示例含虚构报价。用半角逗号或制表符。无表头也行。每行 5 列或 7 列，报价留空或成对填。不粘贴姓名、地址或运单。上限 10,000 行。</p>
+<div class="actions"><button type="button" id="choose" class="button">本地导入 CSV / TSV</button><button type="button" id="example" class="quiet">重载示例</button><button type="button" id="clear" class="quiet">清空</button></div>
+<input id="local" type="file" hidden accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" aria-label="选择本地表格">
+<p class="muted" id="importInfo" role="status">仅在本机读取，UTF-8 纯文本，最多 1.5 MB。导入会替换上方内容。</p>
+</div>
+<article class="result"><div id="bulkError" role="alert" class="error" hidden></div>
+<div id="bulkContent"><div class="resulttop"><span id="nrows"></span><span class="badge caution" id="origin"></span></div>
+<h3>需重新报价</h3>
+<div class="big" id="reprice" aria-live="polite"></div><p class="muted" id="summed"></p>
+<dl id="totals"></dl><p class="note" id="diff"></p>
+<p class="muted">无变化只说明这项重量下限。费率、燃油、旺季、区域和其他费用都可能改变。</p>
+</div></article></div>
+<div id="tableBlock"><div class="actions"><button type="button" id="export" class="button">下载全部结果 CSV</button><p id="sort" class="muted"></p></div>
+<div class="scroll" tabindex="0" role="region" aria-label="逐行结果">
+<table><thead><tr><th scope="col">输入行</th><th scope="col">件数</th><th scope="col">外箱 in</th><th scope="col">判断</th><th scope="col">旧 lb</th><th scope="col">新 lb</th><th scope="col">每件多计 lb</th><th scope="col">报价差额 USD</th></tr></thead><tbody id="lines"></tbody></table>
+</div></div></section>
+<section class="panel" id="sweep">
+<div class="chapter"><div><p class="kicker"><span>23,131</span> 箱型穷举</p><h2>只量最短边，能排除哪些箱？</h2></div>
+<p>限本页的 139 情景。最短边向上取整后至少 12 英寸，最低计费重量这一项就不会增加。如果最长边也不超过 48 英寸，最短边至少 8 英寸就够。</p></div>
+<div class="pair"><div>
+<h3>一英寸改变结果</h3>
+<p>49 × 11 × 11 英寸，体积重 43 磅，轻箱可能增加 7 磅。把两条短边都换成 12 英寸，体积重已经是 51 磅，新旧下限都不起作用。箱子变大时，最终价格仍可能更高。</p>
+<p>除数 139 时，多计重量要求最初不超过 49 磅，即体积最多 6,811 立方英寸、实重最多 49 磅。因此仅靠超过 10,368 立方英寸触发的箱子也不会增加。</p></div>
+<div>
+<h3>换除数，捷径就失效</h3>
+<p>同一只 49 × 12 × 12 的轻箱，除数 166 时体积重只有 43 磅。仅凭最短边 12 英寸放过它会漏查。</p>
+<p>只按最长边筛也会漏。32 × 30 × 7 时，长度加围长为 106，体积重按 139 算是 49 磅，可能多计 1 磅。</p></div></div>
+<div class="scroll" tabindex="0" role="region" aria-label="各除数敏感性">
+<table><caption>受影响箱型中最大的最短边，单位英寸</caption>
+<thead><tr><th scope="col">除数</th><th scope="col">变化箱型</th><th scope="col">全部</th><th scope="col">最长边 ≤ 48″</th><th scope="col">全体边界示例</th></tr></thead>
+<tbody><tr><th scope="row">139</th><td>7,368</td><td>11″</td><td>7″</td><td>49 × 11 × 11</td></tr><tr><th scope="row">166</th><td>8,387</td><td>12″</td><td>9″</td><td>49 × 12 × 12</td></tr><tr><th scope="row">200</th><td>9,600</td><td>21″</td><td>21″</td><td>22 × 21 × 21</td></tr></tbody></table></div>
+<p class="muted">固定 1 磅实重。枚举范围内所有正整数边长，旋转不重复计。14,022 种触发至少一个尺寸条件。箱型个数没有按真实发货量加权，不能当成市场占比。 <a href="https://github.com/tryu-ai/one-bad-line/tree/main/boxes/study">枚举与复核</a></p>
+</section>
+<section id="scope" class="panel">
+<h2>适用范围与待核事项</h2>
+<div class="pair">
+<div><h3>本页按什么算</h3>
+<ul>
+<li>单件普通瓦楞纸箱，按最外点测量。厘米除以 2.54 换成英寸，千克除以 0.45359237 换成磅。各边和实重分别向上取整。</li>
+<li>三边从大到小排为 L、W、H。按立方英寸除以除数，再向上取整，和实重取大值。只改变符合尺寸条件时的下限，从 40 磅改为 50 磅。</li>
+<li>尺寸标记 G 代表 L + 2W + 2H > 105，L 代表最长边 > 48，W 代表第二边 > 30，C 代表体积 > 10,368。多个标记也只算一次。</li>
+</ul></div>
+<div><h3>哪些先单独核对</h3>
+<ul>
+<li>最长边超过 96 英寸、长度加围长超过 130 英寸、体积超过 17,280 立方英寸或实重超过 110 磅，转人工核对。其余实重超过 50 磅的走重量优先分支。两种都不报此项前后重量。</li>
+<li>包装类、运费一口价、按货运计价、零售、特殊协议、跨境、多件合并和非美国本土服务需另核。工具不会识别这些情况。</li>
+<li>按 2026 年 12 月 14 日看到的预告做情景测试，假设其他规则不变。以生效日的完整条款、实际测量和账户报价为准。</li>
+</ul></div></div>
+<p class="muted">核对出处可在 <a href="https://www.ups.com/">UPS</a> 美国站查询 2027 UPS Daily Rates Information，并查看 2026 美国费率服务指南的包裹尺寸与其他收费部分。本站独立开发，与承运商无关联，无承运商价表或报价功能。</p>
+</section></main><footer class="shell"><div><strong>One Bad Line · 单箱与批量复核</strong>
+<p>页面本地计算，未嵌入统计。网站托管方可能记录访问。可下载 HTML 后离线使用。导出的 CSV 可能含你的数量和价格。</p></div>
+<div><a href="https://github.com/tryu-ai/one-bad-line/tree/main/boxes">源码与验证</a><p>tryu-ai · 2026-12-14</p></div></footer>
+<script>/* A carrier-neutral scenario for single ordinary corrugated parcels. No rate table. */
+"use strict";
+const Cartons = (() => {
+  const insist = (ok, key) => {
+    if (!ok) throw new RangeError(key);
+  };
+  const scale = 100000000n;
+  function fixed(x, places = 8, max = 1000000, allowZero = false) {
+    const s = String(x).trim();
+    insist(s.length < 25 && /^\d+(\.\d+)?$/.test(s), "number");
+    const [a, b = ""] = s.split(".");
+    insist(b.length <= places, "precision");
+    const n = BigInt(a + b.padEnd(places, "0"));
+    insist(n <= BigInt(max) * 10n ** BigInt(places) && (allowZero || n > 0n), "range");
+    return n;
+  }
+  function rounded(x, d) {
+    return Number((x + d - 1n) / d);
+  }
+  function measure(dims, weight, metric = false) {
+    insist(Array.isArray(dims) && dims.length === 3, "dimensions");
+    const raw = dims.map((x) => fixed(x, 8, 50000)).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+    const scaleL = metric ? 254000000n : scale,
+      scaleW = metric ? 45359237n : scale;
+    const sides = raw.map((x) => rounded(x, scaleL));
+    const pounds = rounded(fixed(weight, 8, 50000), scaleW);
+    return { sides, pounds };
+  }
+  function flags(l, w, h) {
+    const girth = l + 2 * (w + h),
+      volume = l * w * h;
+    return {
+      girth,
+      volume,
+      beyond: l > 96 || girth > 130 || volume > 17280,
+      tags:
+        (girth > 105 ? "G" : "") +
+        (l > 48 ? "L" : "") +
+        (w > 30 ? "W" : "") +
+        (volume > 10368 ? "C" : ""),
+    };
+  }
+  // Positive integer inches in descending order, physical pounds rounded up.
+  function scenario(l, w, h, pounds, divisor) {
+    const f = flags(l, w, h);
+    const shape = Math.ceil(f.volume / divisor);
+    const base = Math.max(shape, pounds);
+    let status =
+      f.beyond || pounds > 110
+        ? "outside"
+        : pounds > 50
+          ? "weight"
+          : !f.tags
+            ? "ordinary"
+            : base >= 50
+              ? "covered"
+              : "change";
+    const eligible = status === "covered" || status === "change";
+    const low = eligible ? Math.max(base, 40) : null;
+    const high = eligible ? Math.max(base, 50) : null;
+    return {
+      l,
+      w,
+      h,
+      pounds,
+      ...f,
+      shape,
+      base,
+      status,
+      low,
+      high,
+      delta: eligible ? high - low : 0,
+    };
+  }
+  function evaluate(dims, weight, metric, divisor) {
+    const { sides, pounds } = measure(dims, weight, metric);
+    return scenario(...sides, pounds, Number(fixed(divisor, 0, 1000)));
+  }
+  // Candidate exterior caps for design review only. Re-sort if axes cross.
+  function fit(v) {
+    if (v.status !== "change") return [];
+    const sides = [v.l, v.w, v.h];
+    const changes = [];
+    for (const [i, initial] of sides.entries()) {
+      for (let cap = initial - 1; cap > 0; cap--) {
+        const other = sides.slice();
+        other[i] = cap;
+        other.sort((a, b) => b - a);
+        const next = flags(...other);
+        if (!next.tags && !next.beyond) {
+          changes.push({ i, initial, cap, reduction: initial - cap });
+          break;
+        }
+      }
+    }
+    return changes.sort((a, b) => a.reduction - b.reduction || a.i - b.i);
+  }
+  const header = "length,width,height,weight,qty";
+  const headerWithPrices = header + ",quote_before,quote_after";
+  function parse(text, metric, divisor) {
+    insist(typeof text === "string" && text.length <= 1500000, "limit");
+    const rows = text.replace(/^\ufeff/, "").split(/\r\n?|\n/);
+    const result = [];
+    const d = Number(fixed(divisor, 0, 1000));
+    let first = true;
+    for (let j = 0; j < rows.length; j++) {
+      const raw = rows[j];
+      if (raw.trim() === "") continue;
+      const col = raw.split(/[,\t]/).map((x) => x.trim());
+      if (first && [header, headerWithPrices].includes(col.join(",").toLowerCase())) {
+        first = false;
+        continue;
+      }
+      first = false;
+      insist(result.length < 10000, "limit");
+      try {
+        insist([5, 7].includes(col.length), "columns");
+        const m = measure(col.slice(0, 3), col[3], metric);
+        const r = scenario(...m.sides, m.pounds, d);
+        const qty = Number(fixed(col[4], 0, 1000000));
+        const prices = col.length === 7 && (col[5] !== "" || col[6] !== "");
+        const before = prices ? fixed(col[5], 2, 1000000, true) : null;
+        const after = prices ? fixed(col[6], 2, 1000000, true) : null;
+        const diff = prices ? (after - before) * BigInt(qty) : null;
+        result.push({ ...r, row: j + 1, qty, before, after, diff });
+      } catch (e) {
+        const err = new RangeError(e.message);
+        err.line = j + 1;
+        throw err;
+      }
+    }
+    insist(result.length > 0, "empty");
+    return result;
+  }
+  function total(rows) {
+    const x = {
+      count: 0,
+      change: 0,
+      ordinary: 0,
+      covered: 0,
+      weight: 0,
+      outside: 0,
+      priced: 0,
+      difference: 0n,
+      summedPounds: 0,
+    };
+    for (const r of rows) {
+      x.count += r.qty;
+      x[r.status] += r.qty;
+      if (r.status !== "change") continue;
+      x.summedPounds += r.delta * r.qty;
+      if (r.diff !== null) {
+        x.priced += r.qty;
+        x.difference += r.diff;
+      }
+    }
+    return x;
+  }
+  function dollars(v) {
+    if (v === null) return "";
+    const n = v < 0n ? -v : v;
+    return (v < 0n ? "-" : "") + n / 100n + "." + String(n % 100n).padStart(2, "0");
+  }
+  function output(rows, divisor) {
+    const d = Number(fixed(divisor, 0, 1000));
+    return (
+      [
+        "input_line,quantity,length_in,width_in,height_in,physical_lb,divisor,volume_in3,length_plus_girth_in,dimension_flags,dim_lb,base_lb,status,before_floor_lb,after_floor_lb,extra_lb_each,extra_lb_total,quote_before_usd,quote_after_usd,change_rows_delta_usd",
+        ...rows.map((r) =>
+          [
+            r.row,
+            r.qty,
+            r.l,
+            r.w,
+            r.h,
+            r.pounds,
+            d,
+            r.volume,
+            r.girth,
+            r.tags,
+            r.shape,
+            r.base,
+            r.status,
+            r.low,
+            r.high,
+            r.status === "outside" ? null : r.delta,
+            r.status === "outside" ? null : r.delta * r.qty,
+            dollars(r.before),
+            dollars(r.after),
+            r.status === "change" ? dollars(r.diff) : "",
+          ].join(","),
+        ),
+      ].join("\r\n") + "\r\n"
+    );
+  }
+  return { evaluate, fit, parse, total, output, dollars, header, headerWithPrices, scenario };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Cartons;
+
+const EXAMPLE="length,width,height,weight,qty,quote_before,quote_after\n49,10,8,12,35,60.00,74.00\n49,11,11,12,20,65.00,75.00\n49,12,12,12,11,66.00,69.50\n32,30,7,9,16,,\n48,10,8,10,60,,\n31,31,6,12,5,70.00,81.00\n51,10,8,52,13,,\n60,30,20,8,4,,";
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const zh = document.documentElement.lang === "zh-Hans";
+  const t = (a, b) => (zh ? a : b);
+  const fmt = (n) => n.toLocaleString("en-US");
+  const value = (id) => $(id).value.trim();
+  const hide = (id, state = true) => ($(id).hidden = state);
+  const put = (id, text) => ($(id).textContent = text);
+  const E = Cartons;
+  function entries(id, pairs) {
+    const fragment = document.createDocumentFragment();
+    for (const [title, x] of pairs) {
+      const dt = document.createElement("dt"),
+        dd = document.createElement("dd");
+      dt.textContent = title;
+      dd.textContent = x;
+      fragment.append(dt, dd);
+    }
+    $(id).replaceChildren(fragment);
+  }
+  function carton(x, y, z) {
+    // Axonometric projection of a cuboid with its true side ratios.
+    const p = 0.86,
+      q = 0.37;
+    const s = Math.min(415 / ((x + y) * p), 188 / ((x + y) * q + z));
+    const orig = [260 + ((y - x) * s * p) / 2, 115 - ((z - (x + y) * q) * s) / 2 - (x + y) * q * s];
+    const path = (...points) =>
+      points
+        .map(([i, j, k]) =>
+          [orig[0] + (x * i - y * j) * s * p, orig[1] + ((x * i + y * j) * q + k * z) * s]
+            .map((a) => a.toFixed(3))
+            .join(","),
+        )
+        .join(" ");
+    const face = (color, ...points) =>
+      '<polygon fill="' + color + '" points="' + path(...points) + '"/>';
+    const a = [0, 0, 0],
+      b = [1, 0, 0],
+      c = [1, 1, 0],
+      d = [0, 1, 0],
+      e = [1, 0, 1],
+      f = [1, 1, 1],
+      g = [0, 1, 1];
+    const t1 = [0, 0.428, 0],
+      t2 = [1, 0.428, 0],
+      t3 = [1, 0.572, 0],
+      t4 = [0, 0.572, 0];
+    const t5 = [1, 0.428, 0.5],
+      t6 = [1, 0.572, 0.5];
+    $("shape").innerHTML =
+      '<g stroke="#493623" stroke-width="1.8" stroke-linejoin="round">' +
+      face("#d88c4d", d, c, f, g) +
+      face("#bf6c3b", b, c, f, e) +
+      face("#f2bc78", a, b, c, d) +
+      '<g stroke-width=".8" stroke="#885032">' +
+      face("#ffe4a5", t1, t2, t3, t4) +
+      face("#edb56c", t2, t3, t6, t5) +
+      "</g>" +
+      face("#fffbec", [0.09, 0.65, 0], [0.26, 0.65, 0], [0.26, 0.94, 0], [0.09, 0.94, 0]) +
+      "</g>";
+  }
+  const statuses = {
+    ordinary: t("未触发尺寸条件", "No size trigger"),
+    covered: t("原本已达到 50 磅", "Already at least 50 lb"),
+    outside: t("超出范围，需另核", "Out of scope"),
+    weight: t("实重优先，另核", "Weight first"),
+    change: t("需复核", "Requote"),
+  };
+  const causes = {
+    G: t("长度加围长", "Length + girth"),
+    L: t("长度", "Length"),
+    W: t("宽度", "Width"),
+    C: t("体积", "Volume"),
+  };
+  const presets = {
+    long: [49, 10, 8, 12],
+    thin: [49, 11, 11, 12],
+    thick: [49, 12, 12, 12],
+    flat: [32, 30, 7, 9],
+    big: [60, 30, 20, 8],
+  };
+  const fields = ["len", "wid", "hgt", "mass"];
+  const problem = {
+    number: t(
+      "用正数，小数点用英文句号。件数为整数。",
+      "Use positive numbers and a dot for decimals. Quantity is a whole number.",
+    ),
+    precision: t(
+      "数量、除数用整数。报价最多两位小数，测量最多八位。",
+      "Use integers for units and divisor, up to two decimals for USD, eight for measurements.",
+    ),
+    range: t(
+      "除数 1–1,000，测量值大于 0 且不超过 50,000。每行件数 1–1,000,000，报价 0–1,000,000。",
+      "Divisor 1–1,000. Measurements above zero through 50,000. Quantity 1–1,000,000. Quotes 0–1,000,000.",
+    ),
+    columns: t(
+      "只接受 5 列或 7 列。不得包含标识、括号或单位。",
+      "Use 5 or 7 columns. Do not include identifiers, quotes or unit labels.",
+    ),
+    limit: t("最多 10,000 行，1,500,000 字符。", "Limit 10,000 rows and 1,500,000 characters."),
+    empty: t("请粘贴一批汇总数据，或重新加载示例。", "Paste carton counts or reload the sample."),
+  };
+  function refresh() {
+    let v;
+    try {
+      v = E.evaluate(
+        fields.slice(0, 3).map(value),
+        value("mass"),
+        value("units") === "metric",
+        value("divisor"),
+      );
+    } catch (e) {
+      hide("singleError", false);
+      hide("singleContent");
+      put("singleError", problem[e.message] || problem.number);
+      put("inchLabel", t("检查输入", "Check inputs"));
+      for (const k of ["before", "after", "delta"]) put(k, "—");
+      $("shape").replaceChildren();
+      return;
+    }
+    hide("singleError");
+    hide("singleContent", false);
+    const { l, w, h, pounds, status, tags, low, high, delta } = v;
+    carton(l, w, h);
+    put("inchLabel", [l, w, h].join(" × ") + " in");
+    put("before", low === null ? "—" : low + " lb");
+    put("after", high === null ? "—" : high + " lb");
+    put("delta", low === null ? statuses[status] : (delta > 0 ? "+" : "") + delta + " lb");
+    put(
+      "outcome",
+      statuses[status] + (delta ? t(" · 每件多计 ", " · Extra ") + delta + " lb" : ""),
+    );
+    entries("math", [
+      [t("长度加围长", "Length + girth"), fmt(v.girth) + " in"],
+      [t("体积", "Volume"), fmt(v.volume) + " in³"],
+      [
+        t("尺寸条件", "Dimension tests"),
+        [...tags].map((k) => causes[k]).join(" / ") || t("无", "None"),
+      ],
+      [t("实重进位", "Rounded weight"), fmt(pounds) + " lb"],
+      [t("体积重", "Dimensional weight"), fmt(v.shape) + " lb"],
+      [t("两者取大", "Larger value"), fmt(v.base) + " lb"],
+      [t("下限变化的影响", "Floor impact"), low === null ? "—" : low + " → " + high + " lb"],
+    ]);
+    let message;
+    if (status === "outside")
+      message = t(
+        "该箱超出本模型的尺寸或重量范围。另核大件规则、承运限制和服务。",
+        "This parcel exceeds an assumed size or weight bound. Check large-package rules, maximums and service.",
+      );
+    if (status === "ordinary")
+      message = t(
+        "四项尺寸测试均未触发。请另查包装、特殊服务和其他费用。",
+        "No dimension flag here. Check packaging, service exceptions and separate charges.",
+      );
+    if (status === "weight")
+      message = t(
+        "实重超过 50 磅。这个情景将重量分支优先，费用需另核。",
+        "Actual weight exceeds 50 lb. This scenario gives weight precedence. Check charges separately.",
+      );
+    if (status === "covered")
+      message = t(
+        "即使触发尺寸条件，原本用于计价的重量也已达到或超过 50 磅。基础价或附加费仍可能变化。",
+        "Size tests apply, but natural weight already reaches 50 lb. Base prices and fees can still change.",
+      );
+    if (status === "change") {
+      const edits = E.fit(v);
+      const best = edits[0];
+      if (!best)
+        message = t(
+          "无法仅改一边消除所有尺寸标记。",
+          "No single-side change clears every dimension test.",
+        );
+      else {
+        const axis = t(["最长边", "第二边", "最短边"], ["longest", "middle", "shortest"])[best.i];
+        const cm = ((best.cap * 254) / 100).toFixed(2);
+        message = t(
+          "如果能重新设计外箱，试验把目前的" +
+            axis +
+            "从进位后的 " +
+            best.initial +
+            " 英寸改到实际不超过 " +
+            best.cap +
+            " 英寸（" +
+            cm +
+            " 厘米），其他两边不动。这能让本例不再触发四项尺寸条件。",
+          "One redesign to test. Reduce the current " +
+            axis +
+            " side from " +
+            best.initial +
+            " rounded inches to an actual maximum of " +
+            best.cap +
+            " in (" +
+            cm +
+            " cm), keeping the other sides fixed. This clears all four size tests in this scenario.",
+        );
+      }
+    }
+    put("cap", message);
+  }
+  function reset(id) {
+    $("units").value = "us";
+    $("divisor").value = "139";
+    fields.forEach((k, j) => ($(k).value = presets[id][j]));
+    for (const k of Object.keys(presets)) $(k).setAttribute("aria-pressed", String(k === id));
+    refresh();
+  }
+  for (const key of [...fields, "units", "divisor"])
+    $(key).oninput = () => {
+      for (const k of Object.keys(presets)) $(k).setAttribute("aria-pressed", "false");
+      refresh();
+    };
+  for (const k of Object.keys(presets)) $(k).onclick = () => reset(k);
+  reset("long");
+
+  let file = null;
+  function batch() {
+    file = null;
+    let rows;
+    try {
+      rows = E.parse($("sheet").value, value("bulkUnit") === "metric", value("bulkDiv"));
+    } catch (e) {
+      hide("bulkError", false);
+      hide("bulkContent");
+      hide("tableBlock");
+      $("lines").replaceChildren();
+      put(
+        "bulkError",
+        (e.line ? t("第 " + e.line + " 行 · ", "Row " + e.line + " · ") : "") +
+          (problem[e.message] || problem.number),
+      );
+      return;
+    }
+    hide("bulkError");
+    hide("bulkContent", false);
+    hide("tableBlock", false);
+    const x = E.total(rows);
+    file = E.output(rows, value("bulkDiv"));
+    const sample = value("sheet") === EXAMPLE;
+    put("origin", sample ? t("示例 · 虚构金额", "Sample quotes") : t("本地输入", "Local data"));
+    put("nrows", fmt(rows.length) + t(" 行 · ", " rows · ") + fmt(x.count) + t(" 件", " units"));
+    put("reprice", fmt(x.change) + " / " + fmt(x.count));
+    put(
+      "summed",
+      t("逐件合计多计 ", "Extra pounds summed per parcel · ") + fmt(x.summedPounds) + " lb",
+    );
+    entries(
+      "totals",
+      [
+        ["covered", x.covered],
+        ["ordinary", x.ordinary],
+        ["outside", x.outside],
+        ["weight", x.weight],
+      ].map(([k, n]) => [statuses[k], fmt(n)]),
+    );
+    const dollars = E.dollars(x.difference);
+    const msg = x.priced
+      ? t(
+          "有两份报价的受影响件共 " + fmt(x.priced) + " 件，差额合计 " + dollars + " 美元。",
+          "Quote difference for " +
+            fmt(x.priced) +
+            " affected units with both prices · $" +
+            dollars +
+            ". ",
+        )
+      : t("没有受影响且同时提供两份报价的件。", "No affected unit has a pair of quotes. ");
+    put(
+      "diff",
+      msg +
+        (x.change > x.priced
+          ? t(
+              "另有 " + fmt(x.change - x.priced) + " 件待询价，未计入差额。",
+              fmt(x.change - x.priced) +
+                " more affected units need quotes and are excluded from the subtotal.",
+            )
+          : t("只统计重量发生变化的行。", "Only affected rows count.")),
+    );
+    const sorted = rows.slice().sort((a, b) => b.delta * b.qty - a.delta * a.qty || a.row - b.row);
+    const preview = sorted.slice(0, 60);
+    put(
+      "sort",
+      t(
+        "按多计总磅数排列，显示 " + preview.length + " 行。明细按输入行号导出。",
+        "Ranked by extra pounds, showing " + preview.length + " rows. CSV preserves input order.",
+      ),
+    );
+    const fragment = document.createDocumentFragment();
+    for (const r of preview) {
+      const tr = document.createElement("tr");
+      const data = [
+        r.row,
+        fmt(r.qty),
+        [r.l, r.w, r.h].join(" × "),
+        statuses[r.status] + (r.tags ? " · " + r.tags : ""),
+        r.low ?? "—",
+        r.high ?? "—",
+        r.status === "outside" ? "—" : r.delta,
+        r.status === "change" && r.diff !== null ? E.dollars(r.diff) : "—",
+      ];
+      for (const [i, cell] of data.entries()) {
+        const c = document.createElement(i === 0 ? "th" : "td");
+        if (i === 0) c.scope = "row";
+        c.textContent = cell;
+        tr.append(c);
+      }
+      tr.className = r.status;
+      fragment.append(tr);
+    }
+    $("lines").replaceChildren(fragment);
+  }
+  let request = 0;
+  const help = $("importInfo").textContent;
+  function edit() {
+    request++;
+    put("importInfo", help);
+    batch();
+  }
+  for (const key of ["sheet", "bulkUnit", "bulkDiv"]) $(key).oninput = edit;
+  $("choose").onclick = () => $("local").click();
+  $("local").onchange = async () => {
+    const data = $("local").files[0];
+    $("local").value = "";
+    if (!data) return;
+    const version = ++request;
+    file = null;
+    hide("tableBlock");
+    hide("bulkContent");
+    hide("bulkError");
+    put("importInfo", t("正在本地读取…", "Reading locally…"));
+    try {
+      if (data.size > 1500000) throw new Error();
+      const content = new TextDecoder("utf-8", { fatal: true }).decode(await data.arrayBuffer());
+      if (version !== request) return;
+      if (content.includes("\0")) throw new Error();
+      $("sheet").value = content;
+      batch();
+      put(
+        "importInfo",
+        t("已在本机读取，请核对单位和除数。", "Read locally. Check units and divisor."),
+      );
+    } catch {
+      if (version !== request) return;
+      $("sheet").value = "";
+      $("lines").replaceChildren();
+      put(
+        "importInfo",
+        t(
+          "文件未导入。请检查 UTF-8 编码和 1.5 MB 大小限制。",
+          "Import failed. Check UTF-8 and the 1.5 MB size limit.",
+        ),
+      );
+      put(
+        "bulkError",
+        t("请重新选择文件或粘贴汇总数。", "Select a file or paste the counts again."),
+      );
+      hide("bulkError", false);
+    }
+  };
+  $("example").onclick = () => {
+    $("sheet").value = EXAMPLE;
+    $("bulkUnit").value = "us";
+    $("bulkDiv").value = 139;
+    edit();
+  };
+  $("clear").onclick = () => {
+    $("sheet").value = "";
+    edit();
+    $("sheet").focus();
+  };
+  $("export").onclick = () => {
+    if (!file) return;
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([file], { type: "text/csv;charset=utf-8" }));
+    link.href = url;
+    link.download = "carton-screen.csv";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  batch();
+  if (location.protocol === "https:")
+    for (const a of [$("locale"), document.querySelector(".logo")])
+      a.href = a.href.replace(/index\.html$/, "");
+})();
+</script></body></html>

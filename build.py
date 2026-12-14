@@ -75,7 +75,7 @@ def page(zh):
 <style>{read("src/style.css")}</style></head>
 <body><a class="skip" href="#main">{t("跳到内容", "Skip to content")}</a>
 <header><div class="shell top"><a class="logo" href="#main"><span class="mark" aria-hidden="true"><b></b></span>{title}</a>
-<nav aria-label="{t("目录", "Sections")}"><a href="#check">{t0}</a><a href="#cost">{t1}</a><a href="{u + t("", "zh/")}index.html" lang="{t("en", "zh-Hans")}" id="locale">{t("English", "中文")}</a></nav></div></header>
+<nav aria-label="{t("目录", "Sections")}"><a href="#check">{t0}</a><a href="#cost">{t1}</a><a href="{u}boxes/{t("zh/", "")}index.html">{t("箱型筛查", "Cartons")}</a><a href="{u + t("", "zh/")}index.html" lang="{t("en", "zh-Hans")}" id="locale">{t("English", "中文")}</a></nav></div></header>
 <main id="main" class="shell">
 <noscript>{t("互动需开启 JavaScript。示例中，十处错行可影响 1 到 10 单，5 单以内达标。下方研究和代码说明可直接读。", "JavaScript is needed for the controls. In this example, 1 to 10 orders can be affected. Up to 5 passes. The study and notes below remain readable.")}</noscript>
 <section class="intro" id="demo">
@@ -268,7 +268,7 @@ if __name__ == "__main__":
         print(name, path.stat().st_size)
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in ("", "zh/"))
+        + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in ("", "zh/", "boxes/", "boxes/zh/"))
         + "</urlset>\n",
         encoding="utf8",
     )

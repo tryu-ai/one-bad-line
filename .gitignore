@@ -9,3 +9,4 @@ __pycache__/
 !example.csv
 *.tsv
 !tests/*.py
+!boxes/example.csv

@@ -8,6 +8,10 @@
 
 Take 1,000 orders with ten lines each. If ten errors land on one order, 99.9% of orders are clean. If they land on ten separate orders, 99.0% are clean. **Both line reports are identical.** With a 99.5% threshold, the sixth affected order changes the verdict.
 
+## Does a heavier minimum affect your cartons?
+
+[Check a batch locally](https://tryu-ai.github.io/one-bad-line/boxes/) · [How it works](boxes/README.md). In a 40 → 50 lb scenario, one inch can change the answer. Compare 49 × 11 × 11 with 49 × 12 × 12, then try a different dimensional divisor. No carrier login or rate table.
+
 ## A five-minute review
 
 1. Use a single site, period and definition of an eligible line. Count one row per checked line, even when the quantity exceeds one.
