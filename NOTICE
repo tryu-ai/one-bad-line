@@ -1,0 +1,12 @@
+One Bad Line (2026) · tryu-ai
+The software and original illustrations were produced with AI assistance. See LICENSE for Apache 2.0. No endorsements or affiliations are implied.
+
+Transaction-derived counts and transformations
+D. Chen (2015). Online Retail [Dataset]. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5BW33
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The histogram, monthly derived quantities, simulated witness tables and embedded versions in the HTML pages use the dataset under CC BY 4.0. Changes include filtering positive sale rows by invoice and stock code, omitting one partial month, grouping by calendar month and invoice row count, imposing synthetic failure counts and computing feasible ranges. No raw transaction, customer or product data is distributed. The source does not measure fulfillment errors.
+
+The invoice and USD examples are independently constructed teaching examples. Public reference terms, thresholds and cost fragments are cited with context in STUDY.md and the two pages. No proprietary quotes, customer records, vendor code, logos or equipment performance data are included.

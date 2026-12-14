@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+*.xlsx
+*.zip
+.venv/
+*.pdf
+*.csv
+!study/bounds.csv
+!example.csv
+*.tsv
+!tests/*.py
