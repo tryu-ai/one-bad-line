@@ -1,0 +1,2803 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mTZILB3x+H+CYkAk/bnIYWXWGHGZ2beS9qRPkyR7Rvc='; style-src 'sha256-ZCWsG4qgoVWgYiqZyNcxF+OpODDLDaKLIR+jFq5CMTE='; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>一个小数点 · 离线核对两套尺码和商品编码</title>
+<meta name="description" content="换仓前，两份订单里的 105 和 10.5 是同一个尺码吗？拿前一批建议编码对照，再用另一批数清对上几件，又错开几件。支持 Excel 和 CSV。">
+<link rel="canonical" href="https://tryu-ai.github.io/one-bad-line/codes/zh/">
+<link rel="alternate" hreflang="en" href="https://tryu-ai.github.io/one-bad-line/codes/">
+<link rel="alternate" hreflang="zh-Hans" href="https://tryu-ai.github.io/one-bad-line/codes/zh/">
+<meta property="og:title" content="一个小数点，差几件？">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tryu-ai.github.io/one-bad-line/codes/cover-zh.png">
+<meta property="og:image:alt" content="一只尺码吊牌写着 105 的鞋，另一张表的尺码是 10.5。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231c4087'/%3E%3Cpath d='M8 8h11v19H8z' fill='%23fff8e9'/%3E%3Ccircle cx='28' cy='26' r='5' fill='%23ffd657'/%3E%3C/svg%3E">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #172e45;
+  --blue: #144ca0;
+  --dark: #113e86;
+  --muted: #456074;
+  --line: #bbcad5;
+  --paper: #f8f6ed;
+  --soft: #eaf1fa;
+  --red: #a83917;
+  --leaf: #006455;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  scroll-padding-top: 20px;
+}
+html {
+  color: var(--ink);
+  background: var(--paper);
+  font-family:
+    Inter,
+    "Avenir Next",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+body {
+  font-size: 17px;
+  line-height: 1.6;
+}
+a,
+button,
+summary,
+input,
+select {
+  touch-action: manipulation;
+}
+input,
+button,
+select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+a,
+summary {
+  color: var(--dark);
+  text-underline-offset: 0.24em;
+}
+:focus-visible {
+  outline: 3px solid #ae4010;
+  outline-offset: 4px;
+}
+button,
+.primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #9aabba;
+  border-radius: 7px;
+  min-height: 42px;
+  padding: 7px 15px;
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+  font-weight: 700;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+button:not(:disabled):hover,
+a:not(.primary):hover,
+summary:hover {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+button.primary,
+.primary {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  min-height: 50px;
+  padding: 11px 24px;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: normal;
+}
+button.primary:not(:disabled):hover,
+.primary:hover {
+  background: var(--dark);
+  color: white;
+  text-decoration: none;
+}
+.primary span {
+  font-size: 1.35em;
+  font-weight: 500;
+  line-height: 1;
+}
+button.under {
+  border: 0;
+  color: var(--dark);
+  background: transparent;
+  padding: 5px 0;
+  min-height: 40px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+  text-decoration-color: #7f98b4;
+}
+button.under:hover {
+  text-decoration-color: currentColor;
+}
+.skip {
+  position: absolute;
+  left: -4000px;
+  top: 12px;
+}
+.skip:focus {
+  z-index: 10;
+  left: 10px;
+  background: white;
+  padding: 12px;
+}
+.wrap {
+  width: min(1130px, calc(100% - 96px));
+  margin-inline: auto;
+}
+header {
+  border-bottom: 1px solid #c6cccd;
+}
+.mast,
+.brand,
+nav,
+.quick,
+.edge,
+.deltas,
+.slipfoot,
+.caseHeader,
+.deskHead,
+.deskTools,
+.actions,
+.prefs,
+.runline,
+.modes,
+.subOpts,
+.cardHead,
+.choiceBar,
+#pairPages,
+footer .wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.mast,
+.slipfoot,
+.deltas,
+.edge,
+.deskHead,
+.caseHeader,
+.cardHead,
+.choiceBar,
+footer .wrap {
+  justify-content: space-between;
+}
+.mast {
+  min-height: 78px;
+  padding-block: 14px;
+  font-size: 15px;
+}
+.mast a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.brand {
+  font-size: 22px;
+  font-weight: 800;
+  gap: 11px;
+  letter-spacing: -0.025em;
+}
+.brand svg {
+  width: 33px;
+}
+nav {
+  gap: 27px;
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+#offline {
+  min-height: 36px;
+  background: none;
+  border-color: #8da1ac;
+  padding: 7px 14px;
+}
+.lang {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+main {
+  overflow-wrap: anywhere;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: center;
+  gap: clamp(48px, 6vw, 83px);
+  padding: clamp(40px, 5vw, 69px) 0 74px;
+}
+.lead {
+  min-width: 0;
+}
+.stamp,
+.edge,
+.total-label {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 750;
+  letter-spacing: 0.085em;
+}
+.stamp {
+  gap: 10px;
+  color: var(--blue);
+}
+.stamp b {
+  display: inline-grid;
+  place-items: center;
+  min-height: 23px;
+  padding: 2px 7px;
+  font: 700 13px/1.3 var(--mono);
+  border-radius: 4px;
+  color: white;
+  background: var(--blue);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.16;
+}
+h1 {
+  font-weight: 800;
+  margin: 18px 0 15px;
+  letter-spacing: -0.048em;
+  font-size: clamp(44px, 4.75vw, 64px);
+}
+h1 em {
+  color: var(--blue);
+  font-style: normal;
+}
+h2 {
+  font-size: clamp(30px, 3.15vw, 43px);
+  letter-spacing: -0.038em;
+  margin-top: 15px;
+}
+h3 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+.lede {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.6;
+  max-width: 490px;
+  color: #374f64;
+}
+.art {
+  margin: 16px auto 23px;
+  max-width: 520px;
+  width: 98%;
+}
+.art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.quick {
+  gap: 24px;
+}
+.slip {
+  position: relative;
+  background: white;
+  border: 1px solid #aebdca;
+  box-shadow:
+    0 6px 0 #d3d8d8,
+    0 11px 28px #1b2c460b;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.edge {
+  background: #18375d;
+  color: white;
+  padding: 19px 29px;
+  gap: 6px;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+}
+.edge span {
+  font-size: 12px;
+  color: #c8ddf5;
+  font-family: var(--mono);
+  letter-spacing: 0.025em;
+}
+.options {
+  padding: 8px 29px 5px;
+}
+.options label {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 13px;
+  padding: 16px 0;
+  cursor: pointer;
+}
+.options label + label {
+  border-top: 1px solid #dee5e8;
+}
+.options input {
+  position: absolute;
+  opacity: 0;
+  width: 28px;
+  height: 28px;
+  left: 1px;
+  margin: 0;
+}
+.switch {
+  pointer-events: none;
+  width: 41px;
+  height: 24px;
+  border-radius: 20px;
+  background: #a8bac9;
+  position: relative;
+  transition: background-color 0.15s;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #647d8a;
+}
+.switch:after {
+  content: "";
+  position: absolute;
+  background: white;
+  left: 4px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transition: transform 0.16s;
+  box-shadow: 0 1px 2px #18395544;
+}
+.options input:checked + .switch {
+  background: var(--blue);
+  box-shadow: none;
+}
+.options input:checked + .switch:after {
+  transform: translateX(17px);
+}
+.options input:focus-visible + .switch {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.options strong {
+  font: 700 22px/1.25 var(--mono);
+  letter-spacing: -0.036em;
+}
+.options strong b {
+  font-weight: 500;
+  color: #587087;
+}
+.options label:last-child strong {
+  font: inherit;
+  line-height: 1.42;
+  letter-spacing: 0;
+  font-size: 19px;
+  font-weight: 750;
+}
+.suffix {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 14px;
+  text-align: right;
+}
+.receipt {
+  position: relative;
+  border-top: 2px dashed #c2cbd1;
+  background: #f9fbfe;
+  padding: 22px 29px 18px;
+}
+.receipt:before,
+.receipt:after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: -12px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #adbdc9;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.receipt:after {
+  left: auto;
+  right: -12px;
+}
+.total-label {
+  font-size: 15px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.big {
+  margin: 2px 0 10px;
+  line-height: 1.14;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  font-size: clamp(42px, 4.45vw, 62px);
+  font-weight: 780;
+  color: var(--blue);
+}
+.big span + span {
+  color: #546d81;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.rulebar {
+  overflow: hidden;
+  border-radius: 3px;
+  height: 12px;
+}
+.rulebar svg {
+  display: block;
+}
+.deltas {
+  gap: 9px;
+  margin: 13px 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.deltas b {
+  font-family: var(--mono);
+  color: var(--ink);
+  font-size: 16px;
+}
+.deltas span:first-child b {
+  color: var(--leaf);
+}
+.deltas span:nth-child(2) b {
+  color: var(--red);
+}
+.notice {
+  background: #ffefc3;
+  color: #533a0f;
+  padding: 13px 15px;
+  min-height: 74px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.56;
+}
+.notice.warn {
+  background: #ffe3d4;
+  color: #7f280e;
+}
+.slipfoot {
+  padding: 6px 29px 9px;
+  font-size: 14px;
+  background: #f9fbfe;
+}
+.slipfoot .under {
+  font-size: 14px;
+}
+.workspace {
+  background: #e7eef4;
+  padding: 64px 0 48px;
+  border-block: 1px solid #c4d1dc;
+}
+.deskTools {
+  gap: 18px;
+}
+.hint,
+#split,
+#choiceNote,
+#caseHint {
+  color: #354f65;
+  max-width: 875px;
+  margin-top: 15px;
+}
+.sidegrid,
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 27px;
+}
+.panel,
+.settings {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: white;
+  padding: 24px;
+}
+.panel h3 {
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel h3 b {
+  color: var(--dark);
+  border: 1px solid #a5bad0;
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-block: 16px 10px;
+  border: 1.5px dashed #7693ab;
+  border-radius: 7px;
+  min-height: 107px;
+  text-align: center;
+  gap: 4px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--dark);
+  font-weight: 700;
+  background: #f7faff;
+}
+.zone small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.zone input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.zone:focus-within,
+.zone:hover,
+.zone.drag {
+  border-style: solid;
+  background: #ecf4ff;
+  outline: 2px solid var(--blue);
+}
+.zone.loaded {
+  background: #f0f8f4;
+  border: 1px solid #6a9c8b;
+  color: var(--leaf);
+}
+.subOpts,
+.map,
+.settings,
+.actions,
+.sampleLinks,
+details,
+#status,
+.fine,
+#failure,
+#processing,
+.caseHeader label,
+.runline p {
+  font-size: 15px;
+}
+select,
+input[type="date"],
+#book {
+  font-size: 16px;
+  line-height: 1.3;
+  min-height: 42px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: white;
+  border: 1px solid #93aabd;
+}
+select {
+  padding-right: 9px;
+}
+.subOpts label {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.subOpts select {
+  min-height: 38px;
+  font-size: 15px;
+  max-width: 65%;
+}
+.map > label {
+  margin: 12px 0 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(88px, 31%) minmax(0, 1fr);
+  gap: 4px 8px;
+}
+.map small {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.map select,
+.settings select,
+.modes input {
+  width: 100%;
+}
+.sampleLinks {
+  margin: 15px 0;
+}
+details > summary {
+  padding-block: 6px;
+  line-height: 1.5;
+}
+.sampleLinks p {
+  max-width: 815px;
+  margin-bottom: 7px;
+}
+.sampleLinks button + button {
+  margin-left: 12px;
+}
+.settings {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+}
+.mode {
+  min-width: min(349px, 100%);
+  max-width: 100%;
+}
+.modes {
+  align-items: flex-end;
+  gap: 16px;
+  max-width: 100%;
+}
+.settings label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 660;
+  gap: 5px;
+  max-width: 100%;
+}
+#bookOpts {
+  max-width: 100%;
+}
+#modeNote {
+  width: 100%;
+  color: var(--muted);
+}
+.prefs {
+  column-gap: 24px;
+  row-gap: 10px;
+}
+.prefs label,
+.pairCheck {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: row;
+  gap: 8px;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin: 2px 0 0;
+  accent-color: var(--blue);
+}
+.runline {
+  margin-top: 22px;
+}
+#sampleAlert,
+#failure {
+  background: #fff1c8;
+  border-left: 4px solid #a87504;
+  color: #513709;
+  margin-top: 18px;
+  padding: 12px 17px;
+}
+#failure {
+  color: #80240e;
+  background: #fff4e7;
+  border-color: #bb421f;
+  font-weight: 650;
+}
+#status:not(:empty) {
+  margin-top: 16px;
+  color: var(--dark);
+}
+.busy {
+  cursor: progress;
+}
+.busy #status {
+  font-weight: 700;
+}
+#report,
+.reading {
+  padding-block: 64px;
+}
+#report {
+  border-bottom: 1px solid #a6b2b1;
+}
+#report h3 {
+  margin-top: 32px;
+}
+#balance {
+  margin-top: 23px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #a7b9c7;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #fff;
+  padding: 17px 20px;
+  font-size: 15px;
+}
+.figures > div + div {
+  border-left: 1px solid #ced8df;
+}
+.figures b {
+  font-weight: 760;
+  color: var(--blue);
+  font-size: clamp(21px, 2.35vw, 32px);
+  letter-spacing: -0.032em;
+  font-variant-numeric: tabular-nums;
+}
+.figures small,
+.fine,
+#processing,
+#caseHint,
+.details {
+  color: var(--muted);
+}
+.figures small {
+  font-size: 14px;
+}
+.banner {
+  color: var(--leaf);
+  padding: 12px 1px 1px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.banner.warn,
+.problem {
+  color: var(--red);
+}
+#caseHint {
+  margin-top: 10px;
+  font-size: 15px;
+}
+#choiceNote {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.actions,
+#pairPages {
+  margin: 16px 0;
+  gap: 10px 19px;
+}
+#proposals,
+.tableScroll {
+  overflow: auto;
+  border-radius: 7px;
+  border: 1px solid #afbfcd;
+  margin-top: 13px;
+}
+#proposals:empty {
+  border: none;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.48;
+  font-size: 15px;
+}
+td,
+th {
+  padding: 13px;
+  text-align: left;
+  border-bottom: 1px solid #d4dde5;
+  vertical-align: top;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+th {
+  background: #e7eff9;
+  color: #27445a;
+  font-weight: 700;
+  white-space: nowrap;
+}
+td {
+  max-width: 230px;
+  overflow-wrap: anywhere;
+  min-width: 95px;
+}
+td code,
+.pairCheck span {
+  font: 650 15px/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+td small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+.pairCheck {
+  min-width: 125px;
+}
+td button.under {
+  min-height: 32px;
+}
+#pairPages {
+  font-size: 14px;
+}
+#pairPages:empty {
+  display: none;
+}
+.caseHeader {
+  margin-top: 31px;
+}
+.caseHeader h3 {
+  margin-top: 0 !important;
+}
+.caseHeader select {
+  max-width: 100%;
+}
+.caseHeader label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  max-width: 100%;
+}
+.fine {
+  max-width: 830px;
+}
+#audit {
+  margin-top: 12px;
+}
+#processing p {
+  margin-top: 8px;
+}
+.reading {
+  max-width: 1000px;
+}
+.reading .cols {
+  gap: 65px;
+  margin-block: 32px;
+}
+article p,
+details p {
+  margin-top: 15px;
+}
+article details {
+  margin-top: 15px;
+}
+.reading > details {
+  border-block: 1px solid #bcc6ca;
+  padding: 8px 0;
+}
+.reading .source {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 25px;
+}
+#votes td,
+#votes th {
+  padding: 8px;
+  min-width: auto;
+}
+#votes th {
+  white-space: normal;
+}
+footer {
+  padding-block: 26px;
+  border-top: 1px solid #cad1cf;
+}
+footer .wrap {
+  font-size: 14px;
+}
+footer details[open] {
+  width: 100%;
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+}
+@media (max-width: 1050px) {
+  .wrap {
+    width: calc(100% - 64px);
+  }
+  .hero {
+    gap: 32px;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  }
+  .edge,
+  .options,
+  .receipt,
+  .slipfoot {
+    padding-inline: 21px;
+  }
+  .edge {
+    font-size: 12px;
+  }
+  .options strong {
+    font-size: 19px;
+  }
+  .options label:last-child strong {
+    font-size: 16px;
+  }
+  .suffix {
+    font-size: 13px;
+  }
+  .deltas {
+    gap: 7px;
+  }
+  .deltas b {
+    font-size: 15px;
+  }
+  .quick {
+    gap: 14px;
+  }
+  .quick .primary {
+    padding-inline: 15px;
+  }
+  .modes {
+    gap: 12px;
+  }
+  h1 {
+    font-size: 4.9vw;
+  }
+}
+@media (max-width: 850px) {
+  .wrap {
+    max-width: 670px;
+    width: calc(100% - 45px);
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-top: 36px;
+    padding-bottom: 51px;
+  }
+  .lead {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .lede,
+  .stamp,
+  .quick {
+    grid-column: 1/-1;
+  }
+  .lede {
+    max-width: none;
+  }
+  .lead h1 {
+    grid-row: 2;
+    font-size: clamp(35px, 5vw, 42px);
+  }
+  .art {
+    grid-row: 2;
+    grid-column: 2;
+    max-width: 265px;
+    margin-bottom: 9px;
+  }
+  .quick {
+    margin-top: 19px;
+    gap: 26px;
+  }
+  .mast {
+    min-height: 65px;
+  }
+  nav {
+    gap: 18px;
+  }
+  .sidegrid,
+  .cols {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .reading .cols {
+    gap: 28px;
+  }
+  .panel,
+  .settings {
+    padding: 19px;
+  }
+  .mode {
+    width: 100%;
+  }
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .figures > div:nth-child(3) {
+    border-left: 0;
+  }
+  .figures > div:nth-child(n + 3) {
+    border-top: 1px solid #ced8df;
+  }
+  #report,
+  .reading,
+  .workspace {
+    padding-block: 46px;
+  }
+}
+@media (max-width: 660px) {
+  nav .lnk {
+    display: none;
+  }
+  .lead {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .lead h1 {
+    font-size: clamp(36px, 9.4vw, 51px);
+    margin-top: 14px;
+    margin-bottom: 12px;
+  }
+  .art {
+    margin: 11px auto 4px;
+    max-width: 343px;
+    width: 84%;
+  }
+  .quick {
+    margin: 11px 0 0;
+  }
+  .hero {
+    padding-top: 24px;
+    gap: 24px;
+  }
+  .wrap {
+    width: calc(100% - 36px);
+  }
+  .mast {
+    gap: 8px;
+    padding-block: 11px;
+  }
+  nav {
+    gap: 13px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 8px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  #offline {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .lede,
+  .hint,
+  article p {
+    font-size: 16px;
+  }
+  .sidegrid {
+    margin-top: 19px;
+  }
+  .quick .primary {
+    font-size: 15px;
+    min-height: 44px;
+    padding: 9px 15px;
+  }
+  .quick .under {
+    font-size: 14px;
+  }
+  .stamp {
+    font-size: 12px;
+  }
+  .suffix {
+    font-size: 12px;
+  }
+  .edge,
+  .options,
+  .receipt,
+  .slipfoot {
+    padding-inline: 16px;
+  }
+  .edge {
+    padding-block: 12px;
+    font-size: 12px;
+  }
+  .edge span {
+    font-size: 11px;
+  }
+  .options {
+    padding-block: 3px;
+  }
+  .options label {
+    padding-block: 13px;
+    gap: 9px;
+  }
+  .receipt {
+    padding-top: 15px;
+  }
+  .deltas {
+    font-size: 13px;
+  }
+  .deltas b {
+    font-size: 14px;
+  }
+  .notice {
+    font-size: 14px;
+    min-height: 0;
+  }
+  .panel,
+  .settings {
+    padding: 15px;
+  }
+  .figures > div {
+    padding: 13px;
+    gap: 6px;
+  }
+  .figures small {
+    font-size: 13px;
+  }
+  .figures b {
+    font-size: 23px;
+  }
+  .caseHeader label {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .modes {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .runline {
+    gap: 9px;
+  }
+  .runline .primary {
+    width: 100%;
+  }
+  td,
+  th {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .choiceBar {
+    gap: 8px;
+  }
+  .map > label {
+    grid-template-columns: minmax(74px, 31%) minmax(0, 1fr);
+  }
+  .edge {
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 385px) {
+  .brand {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 21px;
+  }
+  .mast {
+    gap: 5px;
+  }
+  nav {
+    gap: 8px;
+  }
+  #offline {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .quick {
+    gap: 14px;
+  }
+  .quick .primary {
+    padding-inline: 10px;
+  }
+  .options strong {
+    font-size: 17px;
+  }
+  .suffix {
+    display: none;
+  }
+  .deltas {
+    font-size: 13px;
+  }
+  .deltas span {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .figures b {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+  }
+}
+@media print {
+  header,
+  footer,
+  .skip,
+  .hero,
+  .workspace,
+  .reading,
+  .actions,
+  #pairPages,
+  .caseHeader label,
+  button {
+    display: none !important;
+  }
+  body {
+    background: white;
+    color: #111;
+    font-size: 10pt;
+  }
+  .wrap {
+    max-width: none;
+    width: 100%;
+  }
+  #report {
+    display: block;
+    padding-top: 0;
+  }
+  #proposals,
+  .tableScroll {
+    overflow: visible;
+  }
+  th,
+  td,
+  td code,
+  .pairCheck span,
+  td small {
+    min-width: 0;
+    font-size: 8pt;
+    padding: 4px;
+    white-space: normal;
+  }
+  label.pairCheck {
+    min-width: 0;
+  }
+  table {
+    table-layout: fixed;
+  }
+  tr,
+  .figures > div {
+    break-inside: avoid;
+  }
+  .figures {
+    grid-template-columns: 1fr 1fr;
+  }
+  .figures b {
+    font-size: 15pt;
+  }
+  h2 {
+    font-size: 22pt;
+  }
+  #report[hidden] ~ .reading {
+    display: block;
+  }
+}
+
+@media screen and (max-width: 650px) {
+  #proposals,
+  #cases .tableScroll {
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  :is(#cases, #proposals) table {
+    display: block;
+    background: none;
+  }
+  :is(#cases, #proposals) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :is(#cases, #proposals) tbody {
+    display: grid;
+    gap: 13px;
+  }
+  :is(#cases, #proposals) tr {
+    display: block;
+    background: white;
+    border: 1px solid #b5c4ce;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  :is(#cases, #proposals) td {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 37%) minmax(0, 1fr);
+    border-bottom: 1px solid #e3e9ed;
+    font-size: 15px;
+  }
+  :is(#cases, #proposals) td:first-child {
+    background: #e7eff9;
+  }
+  :is(#cases, #proposals) td::before {
+    content: attr(data-name);
+    color: var(--muted);
+    font-weight: 650;
+    font-size: 14px;
+  }
+  :is(#cases, #proposals) td:last-child {
+    border: 0;
+  }
+  #proposals td:last-child {
+    align-items: center;
+    padding-block: 4px;
+  }
+  #proposals td button {
+    justify-content: flex-start;
+  }
+  #proposals .pairCheck {
+    min-width: 0;
+  }
+  .pairCheck span {
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+</head>
+<body>
+<a href="#desk" class="skip">跳到文件核对</a>
+<header><div class="wrap mast">
+  <a href="#top" class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M1 3h7v31H1zm11 0h4v31h-4zm8 0h8v31h-8zm12 0h3v18h-3zm6 0h3v18h-3z" fill="currentColor"/><circle cx="36" cy="30" r="5.5" fill="#d94b14"/></svg>一个小数点</a>
+  <nav aria-label="导航">
+   <a class="lnk" href="#desk">核对文件</a>
+   <a class="lnk" href="#study">怎么测的</a>
+   <button id="offline">保存离线版</button>
+   <a class="lang" href="https://tryu-ai.github.io/one-bad-line/codes/" hreflang="en">EN</a>
+  </nav>
+</div></header>
+<main id="top">
+ <noscript class="wrap">需要 JavaScript 才能读取本机文件。</noscript>
+ <section class="wrap hero" aria-labelledby="title">
+  <div class="lead">
+    <p class="stamp"><b>01</b>鞋仓的两张表</p>
+    <h1 id="title">少一个小数点，<br><em>差几件？</em></h1>
+    <p class="lede">订单表写 105，拣货表写 10.5。试着把它俩当成同一个尺码。那 215 呢？</p>
+    <div class="art"><svg viewBox="0 0 538 222" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="net" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 3l4-3 4 3-4 3z" stroke="#b9cbd5" stroke-width="1"/></pattern>
+  <pattern id="rail" width="62" height="14" patternUnits="userSpaceOnUse" patternTransform="skewX(-31)"><path d="M19-2v20m5-20v20" stroke="#b2bec1" stroke-width="3"/></pattern>
+  <pattern id="bar" width="31" height="36" patternUnits="userSpaceOnUse"><path d="M1 0v36m4 0V0m8 0v36m6 0V0m5 0v36m5 0V0" stroke="#182f43" stroke-width="2"/><path d="M6 0v36m9 0V0m10 0v36" stroke="#182f43" stroke-width="3"/></pattern>
+  <linearGradient id="leather" x2="0" y2="1"><stop stop-color="#faf9f4"/><stop offset=".8" stop-color="#e7ebee"/></linearGradient>
+  <linearGradient id="rib" x2=".1" y2="1"><stop stop-color="#254a87"/><stop offset="1" stop-color="#20304d"/></linearGradient>
+ </defs>
+ <path d="M3 196h532v13H3z" fill="url(#rail)" opacity=".78"/>
+ <path d="M4 193h530m-519-5h210m180 0h99" stroke="#1f3754" stroke-width="2"/>
+ <ellipse cx="239" cy="183" rx="206" ry="9" fill="#394a6150"/>
+ <g stroke="#19334b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M44 87Q30 64 44 48l15 3 3 37z" fill="#ff783b"/><path d="M49 54l5 28"/>
+  <path d="M46 140Q38 99 50 59q1-14 12-15 10-2 28 13 21 19 45 11l56-26 26 27 81 44 74 14 21 22-8 17-118 4-145-7-69-4z" fill="url(#leather)"/>
+  <path d="M57 59c9-15 19-4 36 9q23 16 47 8l47-23-12 24-56 24z" fill="#213657"/>
+  <path d="M47 79Q68 65 109 83l44 33 51 30-155 2z" fill="#315fad"/>
+  <path d="M45 103l53-1 20 29-75 5z" fill="#fc7036"/>
+  <path d="M88 87q40 4 63-12l47-23 104 58 40 12-37 32-178-9z" fill="url(#net)"/>
+  <path d="M126 142l-25-33c33 4 52 2 80-34l19-12 13 19-41 56-15 8z" fill="#f9f4dc"/>
+  <path d="M194 46l-6-21 15-6 23 29 79 52-20 9z" fill="#294b83"/>
+  <path d="M170 70l22-19 20 6 81 51-22 13-59-33-43-5z" fill="#f87936"/>
+  <path d="M268 123l30-19q30 9 66 17c21 4 35 12 40 27l-38 12-77-10z" fill="url(#leather)"/>
+  <path d="M111 141l50-32 27 3 19-24 21 10-26 34-28-4-29 18z" fill="#315fad"/>
+  <path d="M212 146l29-37 17 12-19 26z" fill="#315fad"/>
+  <path d="M352 138q34-3 39-6l11 8 4 11-58 16z" fill="#284f92"/>
+  <path d="M40 132q36-5 81 2l80 9q97 8 129 1 49-11 73-5l6 20-39 17-63 6-221-7-47-10z" fill="#fff7e5"/>
+  <path d="M41 148l95-1 61 14-117 3-40-7z" fill="#f37837"/>
+  <path d="M38 158l58 4 107 1q86 11 139-1 41-9 67-14l5 9q1 13-38 21l-34 5-10-2-9 4-68 1-13-4-10 2-37-2-14-6-36-2-21 5-44-1-6-4-7 3-27-5z" fill="url(#rib)"/>
+  <path d="M54 151l51 1m108 1q74 7 95 3" stroke="#956140" stroke-width="1.6" stroke-dasharray="3 5"/>
+  <path d="M190 75l23-20m-2 25 18-16m3 26 13-13m3 22 13-12m7 22 8-11" stroke-width="10"/>
+  <path d="M190 75l23-20m-2 25 18-16m3 26 13-13m3 22 13-12m7 22 8-11" stroke="#fffaf0" stroke-width="5.2"/>
+  <path d="M119 70Q295-14 390 54" stroke="#17314a" stroke-width="1.7" stroke-dasharray="5 4"/>
+ </g>
+ <g transform="translate(368 18) rotate(8 74 60)">
+  <path d="M9 42 36 9h117v117H36L9 97z" fill="#172e4136"/>
+  <path d="M3 37 30 3h118v116H30L3 91z" fill="#ffd456" stroke="#183552" stroke-width="2.5"/>
+  <circle cx="22" cy="62" r="7.6" stroke="#203850" stroke-width="2.4" fill="#faf7ee"/>
+  <rect x="44" y="84" width="87" height="17" fill="url(#bar)"/>
+  <text x="87" y="28" fill="#24364b" font-family="Menlo,monospace" font-weight="bold" font-size="12" letter-spacing="2" text-anchor="middle">SIZE</text>
+  <text id="shoeCode" x="86" y="73" fill="#132c46" font-family="Menlo,monospace" font-weight="bold" font-size="38" text-anchor="middle">105</text>
+ </g>
+ <path d="M380 69C310 61 295 69 244 81" stroke="#15334d" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="112" cy="22" r="4" fill="#ff7738"/><path d="M134 16h34m-43 6h29M6 145h18M14 154h15" stroke="#234882" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div>
+    <div class="quick"><a href="#desk" class="primary">核对我的两张表 <span aria-hidden="true">↓</span></a><button class="under" id="demoTop">用示例试一下</button></div>
+  </div>
+  <div class="slip">
+   <div class="edge"><b>试一条规则</b><span>7–10 月 &nbsp; / &nbsp; 3,370 批</span></div>
+   <div class="options">
+    <label><input type="checkbox" id="s1"><span class="switch"></span><strong>105 <b>→</b> 10.5</strong><span class="suffix">加小数点</span></label>
+    <label><input type="checkbox" id="s2"><span class="switch"></span><strong>215 <b>→</b> 21.5</strong><span class="suffix">也改这条？</span></label>
+    <label><input type="checkbox" id="s4"><span class="switch"></span><strong>另 8 组候选</strong><span class="suffix">从早期记录找出</span></label>
+   </div>
+   <div class="receipt" role="status" aria-atomic="true">
+      <div class="total-label">拣货表里能对上的件数</div>
+      <div class="big"><span id="hit">51,307</span><span> / 75,944</span></div>
+      <div class="rulebar" aria-hidden="true"><svg width="100%" height="12"><rect width="100%" height="12" fill="#e1e4e7"/><rect id="base" height="12" width="67.56%" fill="#7c92b5"/><rect id="loss" width="0" height="12" fill="#bb3c1e"/><rect id="more" width="0" height="12" fill="#1254b9"/></svg></div>
+      <div class="deltas"><span>新增 <b id="plus">0</b></span><span>失去 <b id="minus">0</b></span><span>整批对上 <b id="whole">411</b></span></div>
+      <p class="notice" id="storyNote"></p>
+   </div>
+   <div class="slipfoot"><a href="#study">核对数据和口径 ↘</a><button type="button" id="storyReset" class="under">还原</button></div>
+  </div>
+ </section>
+
+ <section class="workspace" id="desk" aria-labelledby="deskTitle">
+  <div class="wrap">
+   <div class="deskHead">
+     <div><p class="stamp"><b>02</b> 本机运行 · 无需登录</p>
+     <h2 id="deskTitle">两套编码，先对同一批。</h2></div>
+     <div class="deskTools"><button id="demo">装入示例</button><button id="clear" class="under">清空</button></div>
+   </div>
+   <p class="hint">适合两份清单有共同的订单号或批次号、编码、件数时使用。两侧须覆盖同一仓库、同一时点和相同的计量单位。没有共同编号的两份商品目录无法这样核对。</p>
+   <div id="sampleAlert" hidden>当前为虚构练习。A03 两边原本都写 85。试着勾上 85 → 8.5，看哪一批受到影响。</div>
+   <div class="sidegrid" id="tables"><section class="panel" id="tableL" aria-labelledby="nameL">
+ <h3 id="nameL"><b>L</b> 订单或原系统</h3>
+ <label class="zone" id="zoneL">
+    <span id="whoL">放入文件，或点此选择</span>
+    <small id="formatL">XLSX · CSV · TSV &nbsp; / &nbsp; 32 MiB</small>
+    <input type="file" id="fileL" accept=".xlsx,.csv,.tsv,.txt">
+ </label>
+ <div class="subOpts">
+   <label id="pageBoxL" hidden>工作表 <select id="pageL"></select></label>
+   <label id="encBoxL">文本编码 <select id="encL">
+    <option value="auto">自动 UTF</option>
+    <option value="gb18030">GB18030 / GBK</option>
+    <option value="windows-1252">Windows-1252</option>
+   </select></label>
+ </div>
+ <div class="map" id="mapL" hidden></div>
+</section>
+<section class="panel" id="tableR" aria-labelledby="nameR">
+ <h3 id="nameR"><b>R</b> 拣货或新系统</h3>
+ <label class="zone" id="zoneR">
+    <span id="whoR">放入文件，或点此选择</span>
+    <small id="formatR">XLSX · CSV · TSV &nbsp; / &nbsp; 32 MiB</small>
+    <input type="file" id="fileR" accept=".xlsx,.csv,.tsv,.txt">
+ </label>
+ <div class="subOpts">
+   <label id="pageBoxR" hidden>工作表 <select id="pageR"></select></label>
+   <label id="encBoxR">文本编码 <select id="encR">
+    <option value="auto">自动 UTF</option>
+    <option value="gb18030">GB18030 / GBK</option>
+    <option value="windows-1252">Windows-1252</option>
+   </select></label>
+ </div>
+ <div class="map" id="mapR" hidden></div>
+</section>
+</div>
+   <details class="sampleLinks"><summary>什么样的表能用？</summary>
+      <p>首行是列名。每行一种编码，件数为非负整数。相同编码可以拆成多行。件数为零的行不参与。留空编码会列为待查。表头之后不放总计。只处理可见工作表中的一个，含隐藏行，忽略显示格式。所选列须为值，带公式时先粘贴为值。</p>
+      <p>单份上限 32 MiB、36 万行、390 万格。支持 CSV、TSV、纯文本和普通 XLSX。保留前导零时，须在原表中以文本保存。</p>
+      <button class="under" id="sampleA">示例订单 CSV ↓</button> <button class="under" id="sampleB">示例拣货 CSV ↓</button>
+   </details>
+   <div class="settings">
+    <label class="mode">怎么留出检查批次
+      <select id="mode">
+       <option value="hash">按批次编号分组，约五分之一用于检查</option>
+       <option value="date">指定日期，从当天起检查</option>
+       <option value="book">用已保存的规则检查全部批次</option>
+      </select>
+    </label>
+    <div class="modes" id="dayOpts" hidden>
+     <label>从这天起检查<input id="cut" type="date"></label>
+     <label>左表日期格式<select id="format">
+       <option value="ymd">2026-06-01 · YYYY-MM-DD</option>
+       <option value="dmy">01/06/2026 · DD/MM/YYYY</option>
+       <option value="mdy">06/01/2026 · MM/DD/YYYY</option>
+       <option value="serial">Excel 日期序号（1900 系统）</option>
+     </select></label>
+    </div>
+    <div id="bookOpts" hidden>
+      <label>选择本工具保存的规则 JSON<input type="file" accept=".json" id="book"></label>
+      <span id="bookState"></span>
+    </div>
+    <p id="modeNote"></p>
+    <div class="prefs">
+       <label><input type="checkbox" id="trim">去掉编号两端的空格</label>
+       <label><input type="checkbox" id="dot">仅编码列去掉全零小数尾，例如 8.0 → 8</label>
+    </div>
+   </div>
+   <div class="runline">
+     <button class="primary" id="run">检查这两张表 <span aria-hidden="true">→</span></button>
+     <p>不上传文件，始终保留原表。</p>
+   </div>
+   <p role="status" id="status" tabindex="-1"></p>
+   <p role="alert" id="failure" tabindex="-1" hidden></p>
+  </div>
+ </section>
+ <section id="report" class="wrap" hidden aria-labelledby="reportTitle">
+   <p class="stamp"><b>03</b> 复核单</p>
+   <h2 tabindex="-1" id="reportTitle">先验一批，再换下一批。</h2>
+   <p id="split"></p>
+   <div id="balance" role="status" aria-atomic="true"></div>
+   <h3>哪些编码可能是同一件？</h3>
+   <p id="choiceNote"></p>
+   <div class="actions"><button id="restore">恢复建议</button><button id="all">全选试算</button><button id="none">全不选</button><button id="pickReview" class="under">下载候选复核单 CSV ↓</button></div>
+   <div id="proposals"></div>
+   <div id="pairPages"></div>
+   <div class="caseHeader"><h3>看具体批次</h3><label>显示 <select id="trace"></select></label></div>
+   <p id="caseHint"></p>
+   <div id="cases"></div>
+   <div class="actions"><button id="downloadRows">导出当前明细 CSV ↓</button><button id="saveBook">保存勾选的规则 ↓</button><button id="print" class="under">打印摘要</button></div>
+   <p class="fine">规则 JSON 只含编码对和匹配选项。复核单和明细带原始编号，请留在本地。CSV 在表格软件中应按文本导入编码列。以算式符开头的文本前会补单引号。</p>
+   <details id="audit"><summary>显示处理细节</summary><div id="processing"></div></details>
+ </section>
+ <section class="wrap reading" id="study">
+   <p class="stamp"><b>04</b> 原始依据</p>
+   <h2>能配上，还要看配错了什么。</h2>
+   <div class="cols">
+    <article>
+     <h3>同一批次，同一款号</h3>
+     <p>鞋仓的订单表和拣货表都写了批次、款号和尺码。先把两边相同尺码的件数抵掉。只剩一种对一种、件数又相同，记一条线索。同一对编码每批只投一票。</p>
+     <p>如果一边的码已经在另一边出现，就不提议。其余至少有 5 批，并在两个方向各占相关票的 95% 以上。有款号时还要有 3 款。没有款号时只按订单或批次观察。</p>
+     <details><summary>看这 9 组候选和票数</summary><div id="votes"></div></details>
+    </article>
+    <article>
+     <h3>9 组，再加一条错误假设</h3>
+     <p>先在 2023 年 1–6 月的 6,414 批中找出 9 组。7–10 月检查 3,370 批，订单侧 79,371 件，拣货侧 75,944 件。仅去掉编码末尾的全零小数部分后，51,307 件能配对。试用 9 组，多对上 24,637 件，订单侧还有 3,427 件待查。</p>
+     <p>如果还把 215 改成 21.5，会拆散原先匹配的 40 件。原表里有 215.0。这只是记录之间能对上的数量。补发、拆单、实际出库和货品实义要查其他证据。</p>
+    </article>
+   </div>
+   <details>
+    <summary>逐月核对，保留同一套规则</summary><div id="months"></div><p>7 月至 10 月的记录只用于检查。末月记录止于 19 日。这是同一个仓库的回看，未观察在其他商家使用的效果。</p>
+   </details>
+   <details>
+    <summary>哪些情况下会误导？</summary>
+    <p>还有漏掉的候选。把九组用于全部 9,784 批，拣货侧仍剩 24 件 3.5，全在上半年。6 批里只有 2 批能单独支持 35 → 3.5，涉及 2 款，没到 5 批、3 款的门槛。单独补上后，这 24 件都能配对。</p>
+    <p>一组商品总是绑在一起卖，或者每次都发错同一件，也可能得到高票。两个时点不同、批次号循环使用、同码跨仓、换包装或多个货号合并，都会使对照失真。不能用总量一致推断每笔发给了正确的人。</p>
+    <p>在检查集打乱整批对应关系，应用九组候选仍会多对上 438 件，但只剩 1 批完全一致。核实共同编号、日期、商品主档和标签，才能决定要不要真的改码。</p>
+   </details>
+   <p class="source">数据来自 Rodrigo Furlan de Assis (2024), <a href="https://data.mendeley.com/datasets/pf2w725pw3/1">Order Picking Dataset from a Warehouse of a Footwear Manufacturing Company</a>, v1 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 按日期分组、汇总并重算匹配，原始数据已由提供者匿名化处理。 <a href="https://github.com/tryu-ai/one-bad-line/tree/main/codes/study">独立复算与局限 ↗</a></p>
+ </section>
+</main>
+<footer><div class="wrap"><a href="https://github.com/tryu-ai/one-bad-line/tree/main/codes">tryu-ai / one-bad-line</a><a href="https://tryu-ai.github.io/one-bad-line/zh/">错一行，算几单？ ↗</a><details><summary>依赖许可</summary><pre>fflate
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+saxes
+The ISC License
+
+Copyright (c) Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+====
+
+The following license is the one that governed sax, from which saxes
+was forked. Isaac Schlueter is not *directly* involved with saxes so
+don&#x27;t go bugging him for saxes issues.
+
+The ISC License
+
+Copyright (c) Isaac Z. Schlueter and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+====
+
+`String.fromCodePoint` by Mathias Bynens is no longer used, but it can
+still be found in old commits. It was once used according to terms of
+MIT License, as follows:
+
+    Copyright Mathias Bynens &lt;https://mathiasbynens.be/&gt;
+
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files (the
+    &quot;Software&quot;), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+
+    The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+    LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+    OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+    WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+xmlchars
+Copyright Louis-Dominique Dubeau and contributors to xmlchars
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the &quot;Software&quot;), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details></div></footer>
+<script>(() => {
+  "use strict";
+  const zh = document.documentElement.lang.startsWith("zh"),
+    t = (a, b) => (zh ? a : b);
+  const $ = (s) => document.getElementById(s);
+  const n = (s) => Number(s).toLocaleString("en-US");
+  const story = {"a":79371,"b":75944,"batches":3370,"states":[[51307,411,0,0,0,0,0],[59594,671,8287,0,260,0,124],[51267,408,0,40,0,3,0],[59554,668,8287,40,260,3,124],[67657,1149,16350,0,738,0,132],[75944,2725,24637,0,2314,0,256],[67617,1146,16350,40,738,3,132],[75904,2722,24637,40,2314,3,256]],"pairs":[["45","4.5",10,5],["55","5.5",57,19],["65","6.5",271,70],["75","7.5",824,130],["85","8.5",1826,144],["95","9.5",2455,145],["105","10.5",2622,140],["115","11.5",162,40],["125","12.5",45,18]]},
+    seed = {"orders":"batch,style,size,qty,day\nP01,R1,105,2,2026-05-01\nP01,S1,85,1,2026-05-01\nP01,R1,215,1,2026-05-01\nP02,R2,105,1,2026-05-02\nP02,S2,85,1,2026-05-02\nP02,R2,215,1,2026-05-02\nP03,R0,105,2,2026-05-03\nP03,S3,85,1,2026-05-03\nP03,R0,215,1,2026-05-03\nP04,R1,105,1,2026-05-04\nP04,S0,85,1,2026-05-04\nP04,R1,215,1,2026-05-04\nP05,R2,105,2,2026-05-05\nP05,S1,85,1,2026-05-05\nP05,R2,215,1,2026-05-05\nP06,R0,105,1,2026-05-06\nP06,S2,85,1,2026-05-06\nP06,R0,215,1,2026-05-06\nP07,R1,105,2,2026-05-07\nP07,S3,85,1,2026-05-07\nP07,R1,215,1,2026-05-07\nP08,R2,105,1,2026-05-08\nP08,S0,85,1,2026-05-08\nP08,R2,215,1,2026-05-08\nP09,R0,105,2,2026-05-09\nP09,S1,85,1,2026-05-09\nP09,R0,215,1,2026-05-09\nP10,R2,95,1,2026-05-10\nP11,R1,105,1,2026-05-11\nP12,R1,105,1,2026-05-12\nA01,R0,105,2,2026-06-01\nA02,S1,85,3,2026-06-01\nA02,R2,105,2,2026-06-01\nA02,R2,215,2,2026-06-01\nA03,S2,85,1,2026-06-02\nA04,R1,105,3,2026-06-03\nA05,S3,85,2,2026-06-04\nA06,U1,,1,2026-06-04\nA07,T1,00918,2,2026-06-05\n","picks":"batch,style,size,qty\nP01,R1,10.5,2\nP01,S1,8.5,1\nP01,R1,215,1\nP02,R2,10.5,1\nP02,S2,8.5,1\nP02,R2,215,1\nP03,R0,10.5,2\nP03,S3,8.5,1\nP03,R0,215,1\nP04,R1,10.5,1\nP04,S0,8.5,1\nP04,R1,215,1\nP05,R2,10.5,2\nP05,S1,8.5,1\nP05,R2,215,1\nP06,R0,10.5,1\nP06,S2,8.5,1\nP06,R0,215,1\nP07,R1,10.5,2\nP07,S3,8.5,1\nP07,R1,215,1\nP08,R2,10.5,1\nP08,S0,8.5,1\nP08,R2,215,1\nP09,R0,10.5,2\nP09,S1,8.5,1\nP09,R0,215,1\nP10,R2,9.5,1\nP11,R1,10.5,1\nP12,R1,10.5,1\nA01,R0,10.5,2\nA02,S1,8.5,3\nA02,R2,10.5,2\nA02,R2,215,2\nA03,S2,85,1\nA04,R1,10.5,2\nA05,S3,8.5,2\nA06,U1,7,1\nA07,T1,918,2\n"},
+    engine = "(()=>{var Di=Object.create;var Ce=Object.defineProperty;var Si=Object.getOwnPropertyDescriptor;var Ei=Object.getOwnPropertyNames;var Ti=Object.getPrototypeOf,bi=Object.prototype.hasOwnProperty;var Ct=(e,t)=>()=>{try{return t||e((t={exports:{}}).exports,t),t.exports}catch(i){throw t=0,i}};var Ni=(e,t,i,s)=>{if(t&&typeof t==\"object\"||typeof t==\"function\")for(let n of Ei(t))!bi.call(e,n)&&n!==i&&Ce(e,n,{get:()=>t[n],enumerable:!(s=Si(t,n))||s.enumerable});return e};var Mi=(e,t,i)=>(i=e!=null?Di(Ti(e)):{},Ni(t||!e||!e.__esModule?Ce(i,\"default\",{value:e,enumerable:!0}):i,e));var _e=Ct(T=>{\"use strict\";Object.defineProperty(T,\"__esModule\",{value:!0});T.CHAR=`\t\n\\r -\\uD7FF\\uE000-\\uFFFD\\u{10000}-\\u{10FFFF}`;T.S=` \t\\r\n`;T.NAME_START_CHAR=\":A-Z_a-z\\xC0-\\xD6\\xD8-\\xF6\\xF8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\u{10000}-\\u{EFFFF}\";T.NAME_CHAR=\"-\"+T.NAME_START_CHAR+\".0-9\\xB7\\u0300-\\u036F\\u203F-\\u2040\";T.CHAR_RE=new RegExp(\"^[\"+T.CHAR+\"]$\",\"u\");T.S_RE=new RegExp(\"^[\"+T.S+\"]+$\",\"u\");T.NAME_START_CHAR_RE=new RegExp(\"^[\"+T.NAME_START_CHAR+\"]$\",\"u\");T.NAME_CHAR_RE=new RegExp(\"^[\"+T.NAME_CHAR+\"]$\",\"u\");T.NAME_RE=new RegExp(\"^[\"+T.NAME_START_CHAR+\"][\"+T.NAME_CHAR+\"]*$\",\"u\");T.NMTOKEN_RE=new RegExp(\"^[\"+T.NAME_CHAR+\"]+$\",\"u\");var Wt=9,Vt=10,Gt=13,jt=32;T.S_LIST=[jt,Vt,Gt,Wt];function Qi(e){return e>=jt&&e\u003c=55295||e===Vt||e===Gt||e===Wt||e>=57344&&e\u003c=65533||e>=65536&&e\u003c=1114111}T.isChar=Qi;function Ki(e){return e===jt||e===Vt||e===Gt||e===Wt}T.isS=Ki;function ke(e){return e>=65&&e\u003c=90||e>=97&&e\u003c=122||e===58||e===95||e===8204||e===8205||e>=192&&e\u003c=214||e>=216&&e\u003c=246||e>=248&&e\u003c=767||e>=880&&e\u003c=893||e>=895&&e\u003c=8191||e>=8304&&e\u003c=8591||e>=11264&&e\u003c=12271||e>=12289&&e\u003c=55295||e>=63744&&e\u003c=64975||e>=65008&&e\u003c=65533||e>=65536&&e\u003c=983039}T.isNameStartChar=ke;function Yi(e){return ke(e)||e>=48&&e\u003c=57||e===45||e===46||e===183||e>=768&&e\u003c=879||e>=8255&&e\u003c=8256}T.isNameChar=Yi});var Pe=Ct(y=>{\"use strict\";Object.defineProperty(y,\"__esModule\",{value:!0});y.CHAR=\"\u0001-\\uD7FF\\uE000-\\uFFFD\\u{10000}-\\u{10FFFF}\";y.RESTRICTED_CHAR=\"\u0001-\\b\\v\\f\u000e-\u001f\\x7F-\\x84\\x86-\\x9F\";y.S=` \t\\r\n`;y.NAME_START_CHAR=\":A-Z_a-z\\xC0-\\xD6\\xD8-\\xF6\\xF8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\u{10000}-\\u{EFFFF}\";y.NAME_CHAR=\"-\"+y.NAME_START_CHAR+\".0-9\\xB7\\u0300-\\u036F\\u203F-\\u2040\";y.CHAR_RE=new RegExp(\"^[\"+y.CHAR+\"]$\",\"u\");y.RESTRICTED_CHAR_RE=new RegExp(\"^[\"+y.RESTRICTED_CHAR+\"]$\",\"u\");y.S_RE=new RegExp(\"^[\"+y.S+\"]+$\",\"u\");y.NAME_START_CHAR_RE=new RegExp(\"^[\"+y.NAME_START_CHAR+\"]$\",\"u\");y.NAME_CHAR_RE=new RegExp(\"^[\"+y.NAME_CHAR+\"]$\",\"u\");y.NAME_RE=new RegExp(\"^[\"+y.NAME_START_CHAR+\"][\"+y.NAME_CHAR+\"]*$\",\"u\");y.NMTOKEN_RE=new RegExp(\"^[\"+y.NAME_CHAR+\"]+$\",\"u\");var ze=9,Ie=10,Be=13,Le=32;y.S_LIST=[Le,Ie,Be,ze];function Ji(e){return e>=1&&e\u003c=55295||e>=57344&&e\u003c=65533||e>=65536&&e\u003c=1114111}y.isChar=Ji;function ts(e){return e>=1&&e\u003c=8||e===11||e===12||e>=14&&e\u003c=31||e>=127&&e\u003c=132||e>=134&&e\u003c=159}y.isRestrictedChar=ts;function es(e){return e===9||e===10||e===13||e>31&&e\u003c127||e===133||e>159&&e\u003c=55295||e>=57344&&e\u003c=65533||e>=65536&&e\u003c=1114111}y.isCharAndNotRestricted=es;function is(e){return e===Le||e===Ie||e===Be||e===ze}y.isS=is;function Oe(e){return e>=65&&e\u003c=90||e>=97&&e\u003c=122||e===58||e===95||e===8204||e===8205||e>=192&&e\u003c=214||e>=216&&e\u003c=246||e>=248&&e\u003c=767||e>=880&&e\u003c=893||e>=895&&e\u003c=8191||e>=8304&&e\u003c=8591||e>=11264&&e\u003c=12271||e>=12289&&e\u003c=55295||e>=63744&&e\u003c=64975||e>=65008&&e\u003c=65533||e>=65536&&e\u003c=983039}y.isNameStartChar=Oe;function ss(e){return Oe(e)||e>=48&&e\u003c=57||e===45||e===46||e===183||e>=768&&e\u003c=879||e>=8255&&e\u003c=8256}y.isNameChar=ss});var $e=Ct(B=>{\"use strict\";Object.defineProperty(B,\"__esModule\",{value:!0});B.NC_NAME_START_CHAR=\"A-Z_a-z\\xC0-\\xD6\\xD8-\\xF6\\xF8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\u{10000}-\\u{EFFFF}\";B.NC_NAME_CHAR=\"-\"+B.NC_NAME_START_CHAR+\".0-9\\xB7\\u0300-\\u036F\\u203F-\\u2040\";B.NC_NAME_START_CHAR_RE=new RegExp(\"^[\"+B.NC_NAME_START_CHAR+\"]$\",\"u\");B.NC_NAME_CHAR_RE=new RegExp(\"^[\"+B.NC_NAME_CHAR+\"]$\",\"u\");B.NC_NAME_RE=new RegExp(\"^[\"+B.NC_NAME_START_CHAR+\"][\"+B.NC_NAME_CHAR+\"]*$\",\"u\");function He(e){return e>=65&&e\u003c=90||e===95||e>=97&&e\u003c=122||e>=192&&e\u003c=214||e>=216&&e\u003c=246||e>=248&&e\u003c=767||e>=880&&e\u003c=893||e>=895&&e\u003c=8191||e>=8204&&e\u003c=8205||e>=8304&&e\u003c=8591||e>=11264&&e\u003c=12271||e>=12289&&e\u003c=55295||e>=63744&&e\u003c=64975||e>=65008&&e\u003c=65533||e>=65536&&e\u003c=983039}B.isNCNameStartChar=He;function ns(e){return He(e)||e===45||e===46||e>=48&&e\u003c=57||e===183||e>=768&&e\u003c=879||e>=8255&&e\u003c=8256}B.isNCNameChar=ns});var oi=Ct(lt=>{\"use strict\";Object.defineProperty(lt,\"__esModule\",{value:!0});lt.SaxesParser=lt.EVENTS=void 0;var ht=_e(),rs=Pe(),le=$e(),L=ht.isS,as=ht.isChar,xt=ht.isNameStartChar,qe=ht.isNameChar,ii=ht.S_LIST,os=ht.NAME_RE,ls=rs.isChar,hs=le.isNCNameStartChar,fs=le.isNCNameChar,us=le.NC_NAME_RE,Nt=\"http://www.w3.org/XML/1998/namespace\",ot=\"http://www.w3.org/2000/xmlns/\",cs={__proto__:null,xml:Nt,xmlns:ot},ds={__proto__:null,amp:\"&\",gt:\">\",lt:\"\u003c\",quot:'\"',apos:\"'\"},b=-1,G=-2,Ue=0,ps=1,Zt=2,vs=3,nt=4,xs=5,gs=6,ms=7,Qt=8,ws=9,Cs=10,ys=11,As=12,_=13,Dt=14,Kt=15,Fs=16,Yt=17,Ds=18,Ss=19,Jt=20,Es=21,Ts=22,bs=23,Xe=24,te=25,St=26,We=27,Ns=28,Ms=29,Ve=30,Rs=31,ks=32,J=33,_s=34,ee=35,gt=36,ie=37,zs=38,Ge=39,je=40,Is=41,Ze=42,Bs=43,Ls=44,se=9,X=10,ne=13,Qe=32,Ke=33,si=34,mt=38,ni=39,Et=45,Tt=47,Os=59,Q=60,rt=61,M=62,R=63,ri=91,at=93,Ye=133,Je=8232,bt=e=>e===si||e===ni,ai=[si,ni],Ps=[...ai,ri,M],Hs=[...ai,Q,at],$s=[rt,R,...ii],qs=[...ii,M,mt,Q];function ae(e,t,i){switch(t){case\"xml\":i!==Nt&&e.fail(`xml prefix must be bound to ${Nt}.`);break;case\"xmlns\":i!==ot&&e.fail(`xmlns prefix must be bound to ${ot}.`);break;default:}switch(i){case ot:e.fail(t===\"\"?`the default namespace may not be set to ${i}.`:`may not assign a prefix (even \"xmlns\") to the URI ${ot}.`);break;case Nt:switch(t){case\"xml\":break;case\"\":e.fail(`the default namespace may not be set to ${i}.`);break;default:e.fail(\"may not assign the xml namespace to another prefix.\")}break;default:}}function Us(e,t){for(let i of Object.keys(t))ae(e,i,t[i])}var Xs=e=>us.test(e),Ws=e=>os.test(e),tt=0,ti=1,re=2;lt.EVENTS=[\"xmldecl\",\"text\",\"processinginstruction\",\"doctype\",\"comment\",\"opentagstart\",\"attribute\",\"opentag\",\"closetag\",\"cdata\",\"error\",\"end\",\"ready\"];var ei={xmldecl:\"xmldeclHandler\",text:\"textHandler\",processinginstruction:\"piHandler\",doctype:\"doctypeHandler\",comment:\"commentHandler\",opentagstart:\"openTagStartHandler\",attribute:\"attributeHandler\",opentag:\"openTagHandler\",closetag:\"closeTagHandler\",cdata:\"cdataHandler\",error:\"errorHandler\",end:\"endHandler\",ready:\"readyHandler\"},oe=class{constructor(t){this.opt=t??{},this.fragmentOpt=!!this.opt.fragment;let i=this.xmlnsOpt=!!this.opt.xmlns;if(this.trackPosition=this.opt.position!==!1,this.fileName=this.opt.fileName,i){this.nameStartCheck=hs,this.nameCheck=fs,this.isName=Xs,this.processAttribs=this.processAttribsNS,this.pushAttrib=this.pushAttribNS,this.ns=Object.assign({__proto__:null},cs);let s=this.opt.additionalNamespaces;s!=null&&(Us(this,s),Object.assign(this.ns,s))}else this.nameStartCheck=xt,this.nameCheck=qe,this.isName=Ws,this.processAttribs=this.processAttribsPlain,this.pushAttrib=this.pushAttribPlain;this.stateTable=[this.sBegin,this.sBeginWhitespace,this.sDoctype,this.sDoctypeQuote,this.sDTD,this.sDTDQuoted,this.sDTDOpenWaka,this.sDTDOpenWakaBang,this.sDTDComment,this.sDTDCommentEnding,this.sDTDCommentEnded,this.sDTDPI,this.sDTDPIEnding,this.sText,this.sEntity,this.sOpenWaka,this.sOpenWakaBang,this.sComment,this.sCommentEnding,this.sCommentEnded,this.sCData,this.sCDataEnding,this.sCDataEnding2,this.sPIFirstChar,this.sPIRest,this.sPIBody,this.sPIEnding,this.sXMLDeclNameStart,this.sXMLDeclName,this.sXMLDeclEq,this.sXMLDeclValueStart,this.sXMLDeclValue,this.sXMLDeclSeparator,this.sXMLDeclEnding,this.sOpenTag,this.sOpenTagSlash,this.sAttrib,this.sAttribName,this.sAttribNameSawWhite,this.sAttribValue,this.sAttribValueQuoted,this.sAttribValueClosed,this.sAttribValueUnquoted,this.sCloseTag,this.sCloseTagSawWhite],this._init()}get closed(){return this._closed}_init(){var t;this.openWakaBang=\"\",this.text=\"\",this.name=\"\",this.piTarget=\"\",this.entity=\"\",this.q=null,this.tags=[],this.tag=null,this.topNS=null,this.chunk=\"\",this.chunkPosition=0,this.i=0,this.prevI=0,this.carriedFromPrevious=void 0,this.forbiddenState=tt,this.attribList=[];let{fragmentOpt:i}=this;this.state=i?_:Ue,this.reportedTextBeforeRoot=this.reportedTextAfterRoot=this.closedRoot=this.sawRoot=i,this.xmlDeclPossible=!i,this.xmlDeclExpects=[\"version\"],this.entityReturnState=void 0;let{defaultXMLVersion:s}=this.opt;if(s===void 0){if(this.opt.forceXMLVersion===!0)throw new Error(\"forceXMLVersion set but defaultXMLVersion is not set\");s=\"1.0\"}this.setXMLVersion(s),this.positionAtNewLine=0,this.doctype=!1,this._closed=!1,this.xmlDecl={version:void 0,encoding:void 0,standalone:void 0},this.line=1,this.column=0,this.ENTITIES=Object.create(ds),(t=this.readyHandler)===null||t===void 0||t.call(this)}get position(){return this.chunkPosition+this.i}get columnIndex(){return this.position-this.positionAtNewLine}on(t,i){this[ei[t]]=i}off(t){this[ei[t]]=void 0}makeError(t){var i;let s=(i=this.fileName)!==null&&i!==void 0?i:\"\";return this.trackPosition&&(s.length>0&&(s+=\":\"),s+=`${this.line}:${this.column}`),s.length>0&&(s+=\": \"),new Error(s+t)}fail(t){let i=this.makeError(t),s=this.errorHandler;if(s===void 0)throw i;return s(i),this}write(t){if(this.closed)return this.fail(\"cannot write after close; assign an onready handler.\");let i=!1;t===null?(i=!0,t=\"\"):typeof t==\"object\"&&(t=t.toString()),this.carriedFromPrevious!==void 0&&(t=`${this.carriedFromPrevious}${t}`,this.carriedFromPrevious=void 0);let s=t.length,n=t.charCodeAt(s-1);!i&&(n===ne||n>=55296&&n\u003c=56319)&&(this.carriedFromPrevious=t[s-1],s--,t=t.slice(0,s));let{stateTable:r}=this;for(this.chunk=t,this.i=0;this.i\u003cs;)r[this.state].call(this);return this.chunkPosition+=s,i?this.end():this}close(){return this.write(null)}getCode10(){let{chunk:t,i}=this;if(this.prevI=i,this.i=i+1,i>=t.length)return b;let s=t.charCodeAt(i);if(this.column++,s\u003c55296){if(s>=Qe||s===se)return s;switch(s){case X:return this.line++,this.column=0,this.positionAtNewLine=this.position,X;case ne:return t.charCodeAt(i+1)===X&&(this.i=i+2),this.line++,this.column=0,this.positionAtNewLine=this.position,G;default:return this.fail(\"disallowed character.\"),s}}if(s>56319)return s>=57344&&s\u003c=65533||this.fail(\"disallowed character.\"),s;let n=65536+(s-55296)*1024+(t.charCodeAt(i+1)-56320);return this.i=i+2,n>1114111&&this.fail(\"disallowed character.\"),n}getCode11(){let{chunk:t,i}=this;if(this.prevI=i,this.i=i+1,i>=t.length)return b;let s=t.charCodeAt(i);if(this.column++,s\u003c55296){if(s>31&&s\u003c127||s>159&&s!==Je||s===se)return s;switch(s){case X:return this.line++,this.column=0,this.positionAtNewLine=this.position,X;case ne:{let r=t.charCodeAt(i+1);(r===X||r===Ye)&&(this.i=i+2)}case Ye:case Je:return this.line++,this.column=0,this.positionAtNewLine=this.position,G;default:return this.fail(\"disallowed character.\"),s}}if(s>56319)return s>=57344&&s\u003c=65533||this.fail(\"disallowed character.\"),s;let n=65536+(s-55296)*1024+(t.charCodeAt(i+1)-56320);return this.i=i+2,n>1114111&&this.fail(\"disallowed character.\"),n}getCodeNorm(){let t=this.getCode();return t===G?X:t}unget(){this.i=this.prevI,this.column--}captureTo(t){let{i}=this,{chunk:s}=this;for(;;){let n=this.getCode(),r=n===G,a=r?X:n;if(a===b||t.includes(a))return this.text+=s.slice(i,this.prevI),a;r&&(this.text+=`${s.slice(i,this.prevI)}\n`,i=this.i)}}captureToChar(t){let{i}=this,{chunk:s}=this;for(;;){let n=this.getCode();switch(n){case G:this.text+=`${s.slice(i,this.prevI)}\n`,i=this.i,n=X;break;case b:return this.text+=s.slice(i),!1;default:}if(n===t)return this.text+=s.slice(i,this.prevI),!0}}captureNameChars(){let{chunk:t,i}=this;for(;;){let s=this.getCode();if(s===b)return this.name+=t.slice(i),b;if(!qe(s))return this.name+=t.slice(i,this.prevI),s===G?X:s}}skipSpaces(){for(;;){let t=this.getCodeNorm();if(t===b||!L(t))return t}}setXMLVersion(t){this.currentXMLVersion=t,t===\"1.0\"?(this.isChar=as,this.getCode=this.getCode10):(this.isChar=ls,this.getCode=this.getCode11)}sBegin(){this.chunk.charCodeAt(0)===65279&&(this.i++,this.column++),this.state=ps}sBeginWhitespace(){let t=this.i,i=this.skipSpaces();switch(this.prevI!==t&&(this.xmlDeclPossible=!1),i){case Q:if(this.state=Kt,this.text.length!==0)throw new Error(\"no-empty text at start\");break;case b:break;default:this.unget(),this.state=_,this.xmlDeclPossible=!1}}sDoctype(){var t;let i=this.captureTo(Ps);switch(i){case M:{(t=this.doctypeHandler)===null||t===void 0||t.call(this,this.text),this.text=\"\",this.state=_,this.doctype=!0;break}case b:break;default:this.text+=String.fromCodePoint(i),i===ri?this.state=nt:bt(i)&&(this.state=vs,this.q=i)}}sDoctypeQuote(){let t=this.q;this.captureToChar(t)&&(this.text+=String.fromCodePoint(t),this.q=null,this.state=Zt)}sDTD(){let t=this.captureTo(Hs);t!==b&&(this.text+=String.fromCodePoint(t),t===at?this.state=Zt:t===Q?this.state=gs:bt(t)&&(this.state=xs,this.q=t))}sDTDQuoted(){let t=this.q;this.captureToChar(t)&&(this.text+=String.fromCodePoint(t),this.state=nt,this.q=null)}sDTDOpenWaka(){let t=this.getCodeNorm();switch(this.text+=String.fromCodePoint(t),t){case Ke:this.state=ms,this.openWakaBang=\"\";break;case R:this.state=ys;break;default:this.state=nt}}sDTDOpenWakaBang(){let t=String.fromCodePoint(this.getCodeNorm()),i=this.openWakaBang+=t;this.text+=t,i!==\"-\"&&(this.state=i===\"--\"?Qt:nt,this.openWakaBang=\"\")}sDTDComment(){this.captureToChar(Et)&&(this.text+=\"-\",this.state=ws)}sDTDCommentEnding(){let t=this.getCodeNorm();this.text+=String.fromCodePoint(t),this.state=t===Et?Cs:Qt}sDTDCommentEnded(){let t=this.getCodeNorm();this.text+=String.fromCodePoint(t),t===M?this.state=nt:(this.fail(\"malformed comment.\"),this.state=Qt)}sDTDPI(){this.captureToChar(R)&&(this.text+=\"?\",this.state=As)}sDTDPIEnding(){let t=this.getCodeNorm();this.text+=String.fromCodePoint(t),t===M&&(this.state=nt)}sText(){this.tags.length!==0?this.handleTextInRoot():this.handleTextOutsideRoot()}sEntity(){let{i:t}=this,{chunk:i}=this;t:for(;;)switch(this.getCode()){case G:this.entity+=`${i.slice(t,this.prevI)}\n`,t=this.i;break;case Os:{let{entityReturnState:s}=this,n=this.entity+i.slice(t,this.prevI);this.state=s;let r;n===\"\"?(this.fail(\"empty entity name.\"),r=\"&;\"):(r=this.parseEntity(n),this.entity=\"\"),(s!==_||this.textHandler!==void 0)&&(this.text+=r);break t}case b:this.entity+=i.slice(t);break t;default:}}sOpenWaka(){let t=this.getCode();if(xt(t))this.state=_s,this.unget(),this.xmlDeclPossible=!1;else switch(t){case Tt:this.state=Bs,this.xmlDeclPossible=!1;break;case Ke:this.state=Fs,this.openWakaBang=\"\",this.xmlDeclPossible=!1;break;case R:this.state=bs;break;default:this.fail(\"disallowed character in tag name\"),this.state=_,this.xmlDeclPossible=!1}}sOpenWakaBang(){switch(this.openWakaBang+=String.fromCodePoint(this.getCodeNorm()),this.openWakaBang){case\"[CDATA[\":!this.sawRoot&&!this.reportedTextBeforeRoot&&(this.fail(\"text data outside of root node.\"),this.reportedTextBeforeRoot=!0),this.closedRoot&&!this.reportedTextAfterRoot&&(this.fail(\"text data outside of root node.\"),this.reportedTextAfterRoot=!0),this.state=Jt,this.openWakaBang=\"\";break;case\"--\":this.state=Yt,this.openWakaBang=\"\";break;case\"DOCTYPE\":this.state=Zt,(this.doctype||this.sawRoot)&&this.fail(\"inappropriately located doctype declaration.\"),this.openWakaBang=\"\";break;default:this.openWakaBang.length>=7&&this.fail(\"incorrect syntax.\")}}sComment(){this.captureToChar(Et)&&(this.state=Ds)}sCommentEnding(){var t;let i=this.getCodeNorm();i===Et?(this.state=Ss,(t=this.commentHandler)===null||t===void 0||t.call(this,this.text),this.text=\"\"):(this.text+=`-${String.fromCodePoint(i)}`,this.state=Yt)}sCommentEnded(){let t=this.getCodeNorm();t!==M?(this.fail(\"malformed comment.\"),this.text+=`--${String.fromCodePoint(t)}`,this.state=Yt):this.state=_}sCData(){this.captureToChar(at)&&(this.state=Es)}sCDataEnding(){let t=this.getCodeNorm();t===at?this.state=Ts:(this.text+=`]${String.fromCodePoint(t)}`,this.state=Jt)}sCDataEnding2(){var t;let i=this.getCodeNorm();switch(i){case M:{(t=this.cdataHandler)===null||t===void 0||t.call(this,this.text),this.text=\"\",this.state=_;break}case at:this.text+=\"]\";break;default:this.text+=`]]${String.fromCodePoint(i)}`,this.state=Jt}}sPIFirstChar(){let t=this.getCodeNorm();this.nameStartCheck(t)?(this.piTarget+=String.fromCodePoint(t),this.state=Xe):t===R||L(t)?(this.fail(\"processing instruction without a target.\"),this.state=t===R?St:te):(this.fail(\"disallowed character in processing instruction name.\"),this.piTarget+=String.fromCodePoint(t),this.state=Xe)}sPIRest(){let{chunk:t,i}=this;for(;;){let s=this.getCodeNorm();if(s===b){this.piTarget+=t.slice(i);return}if(!this.nameCheck(s)){this.piTarget+=t.slice(i,this.prevI);let n=s===R;n||L(s)?this.piTarget===\"xml\"?(this.xmlDeclPossible||this.fail(\"an XML declaration must be at the start of the document.\"),this.state=n?J:We):this.state=n?St:te:(this.fail(\"disallowed character in processing instruction name.\"),this.piTarget+=String.fromCodePoint(s));break}}}sPIBody(){if(this.text.length===0){let t=this.getCodeNorm();t===R?this.state=St:L(t)||(this.text=String.fromCodePoint(t))}else this.captureToChar(R)&&(this.state=St)}sPIEnding(){var t;let i=this.getCodeNorm();if(i===M){let{piTarget:s}=this;s.toLowerCase()===\"xml\"&&this.fail(\"the XML declaration must appear at the start of the document.\"),(t=this.piHandler)===null||t===void 0||t.call(this,{target:s,body:this.text}),this.piTarget=this.text=\"\",this.state=_}else i===R?this.text+=\"?\":(this.text+=`?${String.fromCodePoint(i)}`,this.state=te);this.xmlDeclPossible=!1}sXMLDeclNameStart(){let t=this.skipSpaces();if(t===R){this.state=J;return}t!==b&&(this.state=Ns,this.name=String.fromCodePoint(t))}sXMLDeclName(){let t=this.captureTo($s);if(t===R){this.state=J,this.name+=this.text,this.text=\"\",this.fail(\"XML declaration is incomplete.\");return}if(L(t)||t===rt){if(this.name+=this.text,this.text=\"\",!this.xmlDeclExpects.includes(this.name))switch(this.name.length){case 0:this.fail(\"did not expect any more name/value pairs.\");break;case 1:this.fail(`expected the name ${this.xmlDeclExpects[0]}.`);break;default:this.fail(`expected one of ${this.xmlDeclExpects.join(\", \")}`)}this.state=t===rt?Ve:Ms}}sXMLDeclEq(){let t=this.getCodeNorm();if(t===R){this.state=J,this.fail(\"XML declaration is incomplete.\");return}L(t)||(t!==rt&&this.fail(\"value required.\"),this.state=Ve)}sXMLDeclValueStart(){let t=this.getCodeNorm();if(t===R){this.state=J,this.fail(\"XML declaration is incomplete.\");return}L(t)||(bt(t)?this.q=t:(this.fail(\"value must be quoted.\"),this.q=Qe),this.state=Rs)}sXMLDeclValue(){let t=this.captureTo([this.q,R]);if(t===R){this.state=J,this.text=\"\",this.fail(\"XML declaration is incomplete.\");return}if(t===b)return;let i=this.text;switch(this.text=\"\",this.name){case\"version\":{this.xmlDeclExpects=[\"encoding\",\"standalone\"];let s=i;this.xmlDecl.version=s,/^1\\.[0-9]+$/.test(s)?this.opt.forceXMLVersion||this.setXMLVersion(s):this.fail(\"version number must match /^1\\\\.[0-9]+$/.\");break}case\"encoding\":/^[A-Za-z][A-Za-z0-9._-]*$/.test(i)||this.fail(\"encoding value must match /^[A-Za-z0-9][A-Za-z0-9._-]*$/.\"),this.xmlDeclExpects=[\"standalone\"],this.xmlDecl.encoding=i;break;case\"standalone\":i!==\"yes\"&&i!==\"no\"&&this.fail('standalone value must match \"yes\" or \"no\".'),this.xmlDeclExpects=[],this.xmlDecl.standalone=i;break;default:}this.name=\"\",this.state=ks}sXMLDeclSeparator(){let t=this.getCodeNorm();if(t===R){this.state=J;return}L(t)||(this.fail(\"whitespace required.\"),this.unget()),this.state=We}sXMLDeclEnding(){var t;this.getCodeNorm()===M?(this.piTarget!==\"xml\"?this.fail(\"processing instructions are not allowed before root.\"):this.name!==\"version\"&&this.xmlDeclExpects.includes(\"version\")&&this.fail(\"XML declaration must contain a version.\"),(t=this.xmldeclHandler)===null||t===void 0||t.call(this,this.xmlDecl),this.name=\"\",this.piTarget=this.text=\"\",this.state=_):this.fail(\"The character ? is disallowed anywhere in XML declarations.\"),this.xmlDeclPossible=!1}sOpenTag(){var t;let i=this.captureNameChars();if(i===b)return;let s=this.tag={name:this.name,attributes:Object.create(null)};switch(this.name=\"\",this.xmlnsOpt&&(this.topNS=s.ns=Object.create(null)),(t=this.openTagStartHandler)===null||t===void 0||t.call(this,s),this.sawRoot=!0,!this.fragmentOpt&&this.closedRoot&&this.fail(\"documents may contain only one root.\"),i){case M:this.openTag();break;case Tt:this.state=ee;break;default:L(i)||this.fail(\"disallowed character in tag name.\"),this.state=gt}}sOpenTagSlash(){this.getCode()===M?this.openSelfClosingTag():(this.fail(\"forward-slash in opening tag not followed by >.\"),this.state=gt)}sAttrib(){let t=this.skipSpaces();t!==b&&(xt(t)?(this.unget(),this.state=ie):t===M?this.openTag():t===Tt?this.state=ee:this.fail(\"disallowed character in attribute name.\"))}sAttribName(){let t=this.captureNameChars();t===rt?this.state=Ge:L(t)?this.state=zs:t===M?(this.fail(\"attribute without value.\"),this.pushAttrib(this.name,this.name),this.name=this.text=\"\",this.openTag()):t!==b&&this.fail(\"disallowed character in attribute name.\")}sAttribNameSawWhite(){let t=this.skipSpaces();switch(t){case b:return;case rt:this.state=Ge;break;default:this.fail(\"attribute without value.\"),this.text=\"\",this.name=\"\",t===M?this.openTag():xt(t)?(this.unget(),this.state=ie):(this.fail(\"disallowed character in attribute name.\"),this.state=gt)}}sAttribValue(){let t=this.getCodeNorm();bt(t)?(this.q=t,this.state=je):L(t)||(this.fail(\"unquoted attribute value.\"),this.state=Ze,this.unget())}sAttribValueQuoted(){let{q:t,chunk:i}=this,{i:s}=this;for(;;)switch(this.getCode()){case t:this.pushAttrib(this.name,this.text+i.slice(s,this.prevI)),this.name=this.text=\"\",this.q=null,this.state=Is;return;case mt:this.text+=i.slice(s,this.prevI),this.state=Dt,this.entityReturnState=je;return;case X:case G:case se:this.text+=`${i.slice(s,this.prevI)} `,s=this.i;break;case Q:this.text+=i.slice(s,this.prevI),this.fail(\"disallowed character.\");return;case b:this.text+=i.slice(s);return;default:}}sAttribValueClosed(){let t=this.getCodeNorm();L(t)?this.state=gt:t===M?this.openTag():t===Tt?this.state=ee:xt(t)?(this.fail(\"no whitespace between attributes.\"),this.unget(),this.state=ie):this.fail(\"disallowed character in attribute name.\")}sAttribValueUnquoted(){let t=this.captureTo(qs);switch(t){case mt:this.state=Dt,this.entityReturnState=Ze;break;case Q:this.fail(\"disallowed character.\");break;case b:break;default:this.text.includes(\"]]>\")&&this.fail('the string \"]]>\" is disallowed in char data.'),this.pushAttrib(this.name,this.text),this.name=this.text=\"\",t===M?this.openTag():this.state=gt}}sCloseTag(){let t=this.captureNameChars();t===M?this.closeTag():L(t)?this.state=Ls:t!==b&&this.fail(\"disallowed character in closing tag.\")}sCloseTagSawWhite(){switch(this.skipSpaces()){case M:this.closeTag();break;case b:break;default:this.fail(\"disallowed character in closing tag.\")}}handleTextInRoot(){let{i:t,forbiddenState:i}=this,{chunk:s,textHandler:n}=this;t:for(;;)switch(this.getCode()){case Q:{if(this.state=Kt,n!==void 0){let{text:r}=this,a=s.slice(t,this.prevI);r.length!==0?(n(r+a),this.text=\"\"):a.length!==0&&n(a)}i=tt;break t}case mt:this.state=Dt,this.entityReturnState=_,n!==void 0&&(this.text+=s.slice(t,this.prevI)),i=tt;break t;case at:switch(i){case tt:i=ti;break;case ti:i=re;break;case re:break;default:throw new Error(\"impossible state\")}break;case M:i===re&&this.fail('the string \"]]>\" is disallowed in char data.'),i=tt;break;case G:n!==void 0&&(this.text+=`${s.slice(t,this.prevI)}\n`),t=this.i,i=tt;break;case b:n!==void 0&&(this.text+=s.slice(t));break t;default:i=tt}this.forbiddenState=i}handleTextOutsideRoot(){let{i:t}=this,{chunk:i,textHandler:s}=this,n=!1;t:for(;;){let r=this.getCode();switch(r){case Q:{if(this.state=Kt,s!==void 0){let{text:a}=this,o=i.slice(t,this.prevI);a.length!==0?(s(a+o),this.text=\"\"):o.length!==0&&s(o)}break t}case mt:this.state=Dt,this.entityReturnState=_,s!==void 0&&(this.text+=i.slice(t,this.prevI)),n=!0;break t;case G:s!==void 0&&(this.text+=`${i.slice(t,this.prevI)}\n`),t=this.i;break;case b:s!==void 0&&(this.text+=i.slice(t));break t;default:L(r)||(n=!0)}}n&&(!this.sawRoot&&!this.reportedTextBeforeRoot&&(this.fail(\"text data outside of root node.\"),this.reportedTextBeforeRoot=!0),this.closedRoot&&!this.reportedTextAfterRoot&&(this.fail(\"text data outside of root node.\"),this.reportedTextAfterRoot=!0))}pushAttribNS(t,i){var s;let{prefix:n,local:r}=this.qname(t),a={name:t,prefix:n,local:r,value:i};if(this.attribList.push(a),(s=this.attributeHandler)===null||s===void 0||s.call(this,a),n===\"xmlns\"){let o=i.trim();this.currentXMLVersion===\"1.0\"&&o===\"\"&&this.fail(\"invalid attempt to undefine prefix in XML 1.0\"),this.topNS[r]=o,ae(this,r,o)}else if(t===\"xmlns\"){let o=i.trim();this.topNS[\"\"]=o,ae(this,\"\",o)}}pushAttribPlain(t,i){var s;let n={name:t,value:i};this.attribList.push(n),(s=this.attributeHandler)===null||s===void 0||s.call(this,n)}end(){var t,i;this.sawRoot||this.fail(\"document must contain a root element.\");let{tags:s}=this;for(;s.length>0;){let r=s.pop();this.fail(`unclosed tag: ${r.name}`)}this.state!==Ue&&this.state!==_&&this.fail(\"unexpected end.\");let{text:n}=this;return n.length!==0&&((t=this.textHandler)===null||t===void 0||t.call(this,n),this.text=\"\"),this._closed=!0,(i=this.endHandler)===null||i===void 0||i.call(this),this._init(),this}resolve(t){var i,s;let n=this.topNS[t];if(n!==void 0)return n;let{tags:r}=this;for(let a=r.length-1;a>=0;a--)if(n=r[a].ns[t],n!==void 0)return n;return n=this.ns[t],n!==void 0?n:(s=(i=this.opt).resolvePrefix)===null||s===void 0?void 0:s.call(i,t)}qname(t){let i=t.indexOf(\":\");if(i===-1)return{prefix:\"\",local:t};let s=t.slice(i+1),n=t.slice(0,i);return(n===\"\"||s===\"\"||s.includes(\":\"))&&this.fail(`malformed name: ${t}.`),{prefix:n,local:s}}processAttribsNS(){var t;let{attribList:i}=this,s=this.tag;{let{prefix:a,local:o}=this.qname(s.name);s.prefix=a,s.local=o;let l=s.uri=(t=this.resolve(a))!==null&&t!==void 0?t:\"\";a!==\"\"&&(a===\"xmlns\"&&this.fail('tags may not have \"xmlns\" as prefix.'),l===\"\"&&(this.fail(`unbound namespace prefix: ${JSON.stringify(a)}.`),s.uri=a))}if(i.length===0)return;let{attributes:n}=s,r=new Set;for(let a of i){let{name:o,prefix:l,local:c}=a,f,h;l===\"\"?(f=o===\"xmlns\"?ot:\"\",h=o):(f=this.resolve(l),f===void 0&&(this.fail(`unbound namespace prefix: ${JSON.stringify(l)}.`),f=l),h=`{${f}}${c}`),r.has(h)&&this.fail(`duplicate attribute: ${h}.`),r.add(h),a.uri=f,n[o]=a}this.attribList=[]}processAttribsPlain(){let{attribList:t}=this,i=this.tag.attributes;for(let{name:s,value:n}of t)i[s]!==void 0&&this.fail(`duplicate attribute: ${s}.`),i[s]=n;this.attribList=[]}openTag(){var t;this.processAttribs();let{tags:i}=this,s=this.tag;s.isSelfClosing=!1,(t=this.openTagHandler)===null||t===void 0||t.call(this,s),i.push(s),this.state=_,this.name=\"\"}openSelfClosingTag(){var t,i,s;this.processAttribs();let{tags:n}=this,r=this.tag;r.isSelfClosing=!0,(t=this.openTagHandler)===null||t===void 0||t.call(this,r),(i=this.closeTagHandler)===null||i===void 0||i.call(this,r),(this.tag=(s=n[n.length-1])!==null&&s!==void 0?s:null)===null&&(this.closedRoot=!0),this.state=_,this.name=\"\"}closeTag(){let{tags:t,name:i}=this;if(this.state=_,this.name=\"\",i===\"\"){this.fail(\"weird empty close tag.\"),this.text+=\"\u003c/>\";return}let s=this.closeTagHandler,n=t.length;for(;n-- >0;){let r=this.tag=t.pop();if(this.topNS=r.ns,s?.(r),r.name===i)break;this.fail(\"unexpected close tag.\")}n===0?this.closedRoot=!0:n\u003c0&&(this.fail(`unmatched closing tag: ${i}.`),this.text+=`\u003c/${i}>`)}parseEntity(t){if(t[0]!==\"#\"){let s=this.ENTITIES[t];return s!==void 0?s:(this.fail(this.isName(t)?\"undefined entity.\":\"disallowed character in entity name.\"),`&${t};`)}let i=NaN;return t[1]===\"x\"&&/^#x[0-9a-f]+$/i.test(t)?i=parseInt(t.slice(2),16):/^#[0-9]+$/.test(t)&&(i=parseInt(t.slice(1),10)),this.isChar(i)?String.fromCodePoint(i):(this.fail(\"malformed character entity.\"),`&${t};`)}};lt.SaxesParser=oe});var k={bytes:33554432,rows:360001,width:256,cells:39e5,field:16384,id:160};function d(e,...t){let i=new Error(e);throw i.detail=[e,...t],i}var ye=/[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]/u;function yt(e){return String(e??\"\").replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]/gu,\"\\xB7\").slice(0,90)}function Ot(){let e=[],t=[],i=0,s=null;function n(r,a){if((e.length>=k.rows||r.length>k.width)&&d(\"extent\"),r.some(o=>typeof o==\"string\"&&o.length>k.field)&&d(\"extent\"),!r.every(o=>o===\"\"||o==null))if(s)r.length>s.length&&r.slice(s.length).some(o=>o!=null&&o!==\"\")&&d(\"width\",a),i+=s.length,i>k.cells&&d(\"extent\"),e.push(r),t.push(a);else{for(;r.length&&(r.at(-1)==null||r.at(-1)===\"\");)r.pop();r.some(o=>o!=null&&typeof o!=\"string\")&&d(\"header\"),s=Array.from(r,o=>yt(o)),(s.some(o=>!o.trim())||s.length\u003c2)&&d(\"header\")}}return{push:n,done(r={}){return(!e.length||!s)&&d(\"empty\"),{rows:e,lines:t,header:s,...r}}}}function Ae(e,t=\"auto\"){let[i,s]=e,n=t===\"auto\"?i===255&&s===254?\"utf-16le\":i===254&&s===255?\"utf-16be\":\"utf-8\":t;[\"utf-8\",\"utf-16le\",\"utf-16be\",\"gb18030\",\"windows-1252\"].includes(n)||d(\"encoding\");let r;try{r=new TextDecoder(n,{fatal:!0}).decode(e)}catch{d(\"encoding\")}return(r.includes(\"\\0\")||r.includes(\"\\uFFFD\"))&&d(\"encoding\"),{text:r,enc:n}}function Ri(e){let t=new Map([[\",\",0],[\"\t\",0],[\";\",0],[\"|\",0]]),i=!1;for(let s=0;s\u003cMath.min(e.length,65536);s++){let n=e[s];if(n==='\"')i=!i;else if(!i)if(n===`\n`||n===\"\\r\"){if(Math.max(...t.values()))break}else t.has(n)&&t.set(n,t.get(n)+1)}return[...t].sort((s,n)=>n[1]-s[1])[0][0]}function At(e,t=null){e=e.replace(/^\\ufeff/,\"\"),t||(t=Ri(e));let i=Ot(),s=!1,n=!1,r=[],a=\"\",o=1;function l(){r.length>=k.width&&d(\"extent\"),r.push(a),a=\"\",n=!1}for(let c=0;c\u003ce.length;c++){let f=e[c];a.length>k.field&&d(\"extent\"),s?f!=='\"'?a+=f:e[c+1]==='\"'?(a+='\"',c++):(s=!1,n=!0):f===t?l():f===`\n`||f===\"\\r\"?(f===\"\\r\"&&e[c+1]===`\n`&&c++,l(),i.push(r,o++),r=[]):f==='\"'&&!a&&!n?s=!0:f==='\"'||n?d(\"csv\",o):a+=f}return s&&d(\"csv\",o),(a||r.length||n)&&(l(),i.push(r,o)),i.done({sep:t})}function Ft(e){let{rows:t,header:i,sheets:s=[],sheet:n=0,enc:r=\"\",sep:a=\"\",numeric:o=[],hidden:l=0,formulas:c=0}=e;return{header:i,n:t.length,sheets:s,sheet:n,enc:r,sep:a,numeric:o,hidden:l,formulas:c,examples:t.slice(0,2).map(f=>i.map((h,u)=>typeof f[u]==\"object\"?\"\\u26A0\":yt(f[u]).slice(0,38)))}}function Pt(e,t=\"ymd\"){let i,s,n;if(t===\"serial\")return/^\\d{4,5}(\\.\\d+)?$/.test(e)?new Date((Math.floor(Number(e))-25569)*864e5).toISOString().slice(0,10):null;let r=/^(\\d{1,4})([-/])(\\d{1,2})\\2(\\d{1,4})(?:[ T](?:[0-1]?\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?)?$/.exec(e);if(!r)return null;let[a,o,l]=[r[1],r[3],r[4]];if(t===\"dmy\"?[n,s,i]=[a,o,l]:t===\"mdy\"?[s,n,i]=[a,o,l]:[i,s,n]=[a,o,l],i.length!==4||+i\u003c1900||+i>2199||n.length>2)return null;let c=i+\"-\"+s.padStart(2,\"0\")+\"-\"+n.padStart(2,\"0\"),f=new Date(c+\"T00:00:00Z\");return Number.isFinite(+f)&&f.toISOString().slice(0,10)===c?c:null}var H=Uint8Array,st=Uint16Array,ki=Int32Array,De=new H([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),Se=new H([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),_i=new H([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),Ee=function(e,t){for(var i=new st(31),s=0;s\u003c31;++s)i[s]=t+=1\u003c\u003ce[s-1];for(var n=new ki(i[30]),s=1;s\u003c30;++s)for(var r=i[s];r\u003ci[s+1];++r)n[r]=r-i[s]\u003c\u003c5|s;return{b:i,r:n}},Te=Ee(De,2),be=Te.b,zi=Te.r;be[28]=258,zi[258]=28;var Ne=Ee(Se,0),Ii=Ne.b,rn=Ne.r,qt=new st(32768);for(C=0;C\u003c32768;++C)j=(C&43690)>>1|(C&21845)\u003c\u003c1,j=(j&52428)>>2|(j&13107)\u003c\u003c2,j=(j&61680)>>4|(j&3855)\u003c\u003c4,qt[C]=((j&65280)>>8|(j&255)\u003c\u003c8)>>1;var j,C,dt=(function(e,t,i){for(var s=e.length,n=0,r=new st(t);n\u003cs;++n)e[n]&&++r[e[n]-1];var a=new st(t);for(n=1;n\u003ct;++n)a[n]=a[n-1]+r[n-1]\u003c\u003c1;var o;if(i){o=new st(1\u003c\u003ct);var l=15-t;for(n=0;n\u003cs;++n)if(e[n])for(var c=n\u003c\u003c4|e[n],f=t-e[n],h=a[e[n]-1]++\u003c\u003cf,u=h|(1\u003c\u003cf)-1;h\u003c=u;++h)o[qt[h]>>l]=c}else for(o=new st(s),n=0;n\u003cs;++n)e[n]&&(o[n]=qt[a[e[n]-1]++]>>15-e[n]);return o}),vt=new H(288);for(C=0;C\u003c144;++C)vt[C]=8;var C;for(C=144;C\u003c256;++C)vt[C]=9;var C;for(C=256;C\u003c280;++C)vt[C]=7;var C;for(C=280;C\u003c288;++C)vt[C]=8;var C,Me=new H(32);for(C=0;C\u003c32;++C)Me[C]=5;var C;var Bi=dt(vt,9,1);var Li=dt(Me,5,1),Ht=function(e){for(var t=e[0],i=1;i\u003ce.length;++i)e[i]>t&&(t=e[i]);return t},U=function(e,t,i){var s=t/8|0;return(e[s]|e[s+1]\u003c\u003c8)>>(t&7)&i},$t=function(e,t){var i=t/8|0;return(e[i]|e[i+1]\u003c\u003c8|e[i+2]\u003c\u003c16)>>(t&7)},Oi=function(e){return(e+7)/8|0},Xt=function(e,t,i){return(t==null||t\u003c0)&&(t=0),(i==null||i>e.length)&&(i=e.length),new H(e.subarray(t,i))};var Pi=[\"unexpected EOF\",\"invalid block type\",\"invalid length/literal\",\"invalid distance\",\"stream finished\",\"no stream handler\",,\"no callback\",\"invalid UTF-8 data\",\"invalid extra field\",\"date not in range 1980-2099\",\"filename too long\",\"stream finishing\",\"invalid zip data\",\"comment too long\"],P=function(e,t,i){var s=new Error(t||Pi[e]);if(s.code=e,Error.captureStackTrace&&Error.captureStackTrace(s,P),!i)throw s;return s},Hi=function(e,t,i,s){var n=e.length,r=s?s.length:0,a=n*8,o=!i,l=t.i,c=o||l!=2,f=t.f||0,h=t.p||0,u=t.b||0,p=t.l,A=t.d,w=t.m,m=t.n;if(!n||f&&!p)return o?new H(0):i.subarray(0,t.b||0);o&&(i=new H(n*3));var F=function(ge){var me=i.length;if(ge>me){var we=new H(Math.max(me*2,ge));we.set(i),i=we}};do{if(!p){f=U(e,h,1);var D=U(e,h+1,3);if(h+=3,D)if(D==1)p=Bi,A=Li,w=9,m=5;else if(D==2){var E=U(e,h,31)+257,z=U(e,h+10,15)+4,W=E+U(e,h+5,31)+1;h+=14;for(var O=new H(W),N=new H(19),S=0;S\u003cz;++S)N[_i[S]]=U(e,h+S*3,7);h+=z*3;for(var I=Ht(N),wi=(1\u003c\u003cI)-1,Ci=dt(N,I,1),S=0;S\u003cW;){var ce=Ci[U(e,h,wi)];h+=ce&15;var x=ce>>4;if(x\u003c16)O[S++]=x;else{var et=0,wt=0;for(x==16?(wt=3+U(e,h,3),h+=2,et=O[S-1]):x==17?(wt=3+U(e,h,7),h+=3):x==18&&(wt=11+U(e,h,127),h+=7);wt--;)O[S++]=et}}var de=O.subarray(0,E),Z=O.subarray(E);w=Ht(de),m=Ht(Z),p=dt(de,w,1),A=dt(Z,m,1)}else P(1);else{var x=Oi(h)+4,v=e[x-4]|e[x-3]\u003c\u003c8,g=x+v;if(g>n){l&&P(0);break}c&&F(u+v),i.set(e.subarray(x,Math.min(g,x+i.length-u)),u),t.b=u+=v,t.p=h=g*8,t.f=f;continue}if(h>a){l&&P(0);break}}c&&F(u+131072);for(var yi=(1\u003c\u003cw)-1,Ai=(1\u003c\u003cm)-1,It=h;;It=h){var et=p[$t(e,h)&yi],it=et>>4;if(h+=et&15,h>a){l&&P(0);break}if(et||P(2),it\u003c256)i[u++]=it;else if(it==256){It=h,p=null;break}else{var pe=it-254;if(it>264){var S=it-257,ct=De[S];pe=U(e,h,(1\u003c\u003cct)-1)+be[S],h+=ct}var Bt=A[$t(e,h)&Ai],Lt=Bt>>4;Bt||P(3),h+=Bt&15;var Z=Ii[Lt];if(Lt>3){var ct=Se[Lt];Z+=$t(e,h)&(1\u003c\u003cct)-1,h+=ct}if(h>a){l&&P(0);break}c&&F(u+131072);var ve=u+pe;if(u\u003cZ){var xe=r-Z,Fi=Math.min(Z,ve);for(xe+u\u003c0&&P(3);u\u003cFi;++u)i[u]=s[xe+u]}for(;u\u003cve;++u)i[u]=i[u-Z]}}t.l=p,t.p=It,t.b=u,t.f=f,p&&(f=1,t.m=w,t.d=A,t.n=m)}while(!f&&(c||u\u003ci.length));return u!=i.length&&o?Xt(i,0,u):i.subarray(0,u)};var $i=new H(0);var V=function(e,t){return e[t]|e[t+1]\u003c\u003c8},$=function(e,t){return(e[t]|e[t+1]\u003c\u003c8|e[t+2]\u003c\u003c16|e[t+3]\u003c\u003c24)>>>0},pt=function(e,t){return $(e,t)+$(e,t+4)*4294967296};function qi(e,t){return Hi(e,{i:2},t&&t.out,t&&t.dictionary)}var Ut=typeof TextDecoder\u003c\"u\"&&new TextDecoder,Ui=0;try{Ut.decode($i,{stream:!0}),Ui=1}catch{}var Xi=function(e){for(var t=\"\",i=0;;){var s=e[i++],n=(s>127)+(s>223)+(s>239);if(i+n>e.length)return{s:t,r:Xt(e,i-1)};n?n==3?(s=((s&15)\u003c\u003c18|(e[i++]&63)\u003c\u003c12|(e[i++]&63)\u003c\u003c6|e[i++]&63)-65536,t+=String.fromCharCode(55296|s>>10,56320|s&1023)):n&1?t+=String.fromCharCode((s&31)\u003c\u003c6|e[i++]&63):t+=String.fromCharCode((s&15)\u003c\u003c12|(e[i++]&63)\u003c\u003c6|e[i++]&63):t+=String.fromCharCode(s)}};function Fe(e,t){if(t){for(var i=\"\",s=0;s\u003ce.length;s+=16384)i+=String.fromCharCode.apply(null,e.subarray(s,s+16384));return i}else{if(Ut)return Ut.decode(e);var n=Xi(e),r=n.s,i=n.r;return i.length&&P(8),r}}var Wi=function(e,t){return t+30+V(e,t+26)+V(e,t+28)},Vi=function(e,t,i){return t?Fe(e):i?i(e):Fe(e,!0)},Gi=function(e){return new Date((e>>25)+1980,(e>>21&15)-1,e>>16&31,e>>11&31,e>>5&63,(e&31)\u003c\u003c1)},ji=function(e,t,i){var s=V(e,t+28),n=V(e,t+30),r=Vi(e.subarray(t+46,t+46+s),V(e,t+8)&2048,i),a=t+46+s,o=Zi(e,a,n,$(e,t+20),$(e,t+24),$(e,t+42)),l=o[0],c=o[1],f=o[2];return[V(e,t+10),Gi($(e,t+12)),l,c,r,a+n+V(e,t+32),$(e,t+38),f]},Zi=function(e,t,i,s,n,r){var a=s==4294967295,o=n==4294967295,l=r==4294967295,c=t+i,f=a+o+l;if(f){for(;t+4\u003cc;t+=4+V(e,t+2))if(V(e,t)==1)return[a?pt(e,t+4+8*o):s,o?pt(e,t+4):n,l?pt(e,t+4+8*(o+a)):r,1]}return[s,n,r,0]};function Re(e,t){for(var i=Object.create(null),s=e.length,n=s-22;$(e,n)!=101010256;--n)(n\u003c0||s-n>65558)&&P(13);var r=V(e,n+8),a=$(e,n+16);if($(e,n-20)==117853008){var o=pt(e,n-12);$(e,o)==101075792&&(r=$(e,o+32),a=pt(e,o+48))}if(!r)return i;for(var l=t&&t.filter,c=t&&t.filenameDecoder,f=0;f\u003cr;++f){var h=ji(e,a,c),u=h[0],p=h[1],A=h[2],w=h[3],m=h[4],F=h[5],D=h[6],x=h[7],v=Wi(e,x);a=F,(a>s||v+A>s||u==8&&w>A*1032)&&P(13),(!l||l({name:m,compression:u,mtime:p,attrs:D,size:A,originalSize:w}))&&(u?u==8?i[m]=qi(e.subarray(v,v+A),{out:new H(w)}):P(14,\"unknown compression type \"+u):i[m]=Xt(e,v,v+A))}return i}var li=Mi(oi(),1);function Mt(e,t,i=()=>{},s=()=>{}){e||d(\"xlsx\");let n=new li.SaxesParser;n.on(\"doctype\",()=>d(\"xlsx\")),n.on(\"error\",()=>d(\"xlsx\"));let r=o=>o.name.slice(o.name.lastIndexOf(\":\")+1);n.on(\"opentag\",o=>t(r(o),o.attributes)),n.on(\"text\",i),n.on(\"cdata\",i),n.on(\"closetag\",o=>s(r(o)));let a=new TextDecoder(\"utf-8\",{fatal:!0});for(let o=0;o\u003ce.length;o+=65536)n.write(a.decode(e.subarray(o,o+65536),{stream:!0}));n.write(a.decode()).close()}function hi(e,t){let i=0,s=0,n=new Map,r=Re(e,{filter(a){return++i>3500&&d(\"extent\"),/vbaproject\\.bin$/i.test(a.name)&&d(\"xlsx\"),t(a.name)?((n.has(a.name)||a.originalSize>72*1024*1024)&&d(\"xlsx\"),s+=a.originalSize,s>96*1024*1024&&d(\"extent\"),n.set(a.name,a.originalSize),!0):!1}});for(let[a,o]of n)r[a]?.length!==o&&d(\"xlsx\");return r}function he(e){let t=hi(e,n=>[\"xl/workbook.xml\",\"xl/_rels/workbook.xml.rels\"].includes(n)),i=new Map,s=[];return Mt(t[\"xl/_rels/workbook.xml.rels\"],(n,r)=>{if(n===\"Relationship\"&&r.Type?.endsWith(\"/worksheet\")&&r.TargetMode!==\"External\"){let a=r.Target.startsWith(\"/xl/\")?r.Target.slice(1):\"xl/\"+r.Target;/^xl\\/worksheets\\/[A-Za-z0-9_ .-]+\\.xml$/.test(a)&&i.set(r.Id,a)}}),Mt(t[\"xl/workbook.xml\"],(n,r)=>{n===\"workbookPr\"&&[\"1\",\"true\"].includes(r.date1904)&&d(\"base1904\"),n===\"sheet\"&&(!r.state||r.state===\"visible\")&&i.has(r[\"r:id\"])&&s.push({name:yt(r.name),file:i.get(r[\"r:id\"])})}),s.length===0&&d(\"xlsx\"),s}function fi(e){return e.replace(/_x([a-fA-F0-9]{4})_/g,(t,i)=>String.fromCharCode(parseInt(i,16)))}function Vs(e){let t=[];if(!e)return t;let i=\"\",s=!1,n=!1;return Mt(e,r=>{r===\"si\"&&(i=\"\"),r===\"rPh\"&&(n=!0),r===\"t\"&&!n&&(s=!0)},r=>{s&&(i+=r)},r=>{r===\"rPh\"&&(n=!1),r===\"t\"&&(s=!1),r===\"si\"&&((t.length>=k.cells||i.length>k.field)&&d(\"extent\"),t.push(fi(i)))}),t}function ui(e,t=0,i=he(e)){(!Number.isInteger(t)||!i[t])&&d(\"xlsx\");let s=i[t].file,n=hi(e,x=>x===\"xl/sharedStrings.xml\"||x===s),r=Vs(n[\"xl/sharedStrings.xml\"]),a=Ot(),o=new Set,l,c,f=0,h,u=\"\",p=\"\",A=!1,w=!1,m=!1,F=0,D=0;return Mt(n[s],(x,v)=>{if(x===\"mergeCell\"&&d(\"merged\"),x===\"row\"){let g=Number(v.r??f+1);(!Number.isSafeInteger(g)||g\u003c=f||g>1048576)&&d(\"xlsx\"),(v.hidden===\"true\"||v.hidden===\"1\")&&F++,l=[],f=g}else if(x===\"c\"){l||d(\"xlsx\");let g=/^([A-Z]{1,3})([0-9]+)$/.exec(v.r??\"\");if(c=l.length,g){c=0;for(let E of g[1])c=c*26+E.charCodeAt(0)-64;c--,+g[2]!==f&&d(\"xlsx\")}else v.r&&d(\"xlsx\");(c>=k.width||c\u003cl.length)&&d(\"extent\"),p=\"\",A=!1,w=!0,h=v.t||\"n\"}else x===\"rPh\"?m=!0:w&&x===\"f\"?A=!0:w&&!m&&(x===\"v\"||x===\"t\"&&h===\"inlineStr\")&&(u=x)},x=>{u&&(p+=x,p.length>k.field&&d(\"extent\"))},x=>{if(x===u&&(u=\"\"),x===\"rPh\"&&(m=!1),x===\"c\"){w=!1;let v=p;A||h===\"e\"?(v={issue:A?\"formula\":\"badCell\"},D++):h===\"s\"?((!/^\\d+$/.test(p)||r[+p]===void 0)&&d(\"xlsx\"),v=r[+p]):h===\"n\"&&p?(o.add(c),/^-?\\d+(\\.\\d+)?$/.test(p)||(v={issue:\"number\"})):h===\"inlineStr\"||h===\"str\"?v=fi(p):h===\"b\"?v=p===\"1\"?\"TRUE\":\"FALSE\":h!==\"n\"&&h!==\"d\"&&d(\"xlsx\"),l[c]=v}x===\"row\"&&(a.push(l,f),l=null)}),a.done({sheets:i.map(x=>x.name),sheet:t,numeric:[...o],hidden:F,formulas:D})}var vi=(e,t)=>JSON.stringify([e,t]),kt=(e,t,i)=>e.set(t,(e.get(t)||0)+i),K=(e,t)=>e.get(t)||0,Gs=(e,t)=>e\u003ct?-1:e>t?1:0;function fe(e){return typeof e==\"string\"&&e.trim().length>0&&!ye.test(e)&&e.length\u003c=k.id}function _t(e){return e.replace(/^([0-9]+)\\.0+$/,\"$1\")}function js(e){let t=2166136261;for(let i of e)t=Math.imul(t^i.codePointAt(0),16777619);return(t>>>0)%5}function xi(e){let t;try{t=JSON.parse(e)}catch{d(\"badBook\")}(t?.kind!==\"pair-notes/v1\"||typeof t.style!=\"boolean\"||typeof t.dot!=\"boolean\"||typeof t.trim!=\"boolean\"||!Array.isArray(t.pairs)||!t.pairs.length||t.pairs.length>3e3)&&d(\"badBook\");let i=new Set;return{pairs:t.pairs.map(n=>{(!Array.isArray(n)||n.length!==2)&&d(\"badBook\");let[r,a]=n;return(!fe(r)||!fe(a)||r===a||i.has(r)||i.has(a)||t.dot&&(_t(r)!==r||_t(a)!==a)||t.trim&&(r.trim()!==r||a.trim()!==a))&&d(\"badBook\"),i.add(r),i.add(a),{a:r,b:a,book:!0,n:null,refs:null,left:null,right:null,example:\"\"}}),style:t.style,dot:t.dot,trim:t.trim}}function Zs(e,t){let i=ue(e,t);i.length||d(\"nothing\");let{style:s,dot:n,trim:r}=e.opt;return JSON.stringify({kind:\"pair-notes/v1\",style:s,dot:n,trim:r,pairs:i.map(a=>[a.a,a.b])},null,2)+`\n`}function ue(e,t){return(new Set(t).size!==t.length||t.some(s=>!Number.isInteger(s)||s\u003c0||s>=e.pairs.length))&&d(\"badBook\"),t.map(s=>e.pairs[s])}function ci(e,t,i,s,n,r,a){var x;let o=i===\"a\"?\"L\":\"R\",{trim:l,dot:c}=r,f=i===\"a\"&&r.mode===\"date\",h=[\"batch\",\"code\",\"qty\",...r.style?[\"style\"]:[],...f?[\"date\"]:[]],u=h.map(v=>t[v]);(h.some(v=>!Number.isInteger(t[v])||t[v]\u003c0||t[v]>=e.header.length)||u.length!==new Set(u).size)&&d(\"map\",o);let p={zero:0,blank:0,trimmed:0,stripped:0,units:0,rows:e.rows.length},A=new Set(e.numeric||[]);p.numeric=h.some(v=>![\"qty\",\"date\"].includes(v)&&A.has(t[v]));let w,m;function F(v){let g=w[t[v]]??\"\";return typeof g!=\"string\"&&d(g.issue||\"badCell\",o,m,v),g}function D(v){let g=F(v),E=l?g.trim():g;return E!==g&&p.trimmed++,v===\"code\"&&!E.trim()?\"\":(fe(E)||d(\"badId\",o,m,v),A.has(t[v])&&/^\\d{16,}/.test(E)&&d(\"number\",o,m,v),E)}for(let v=0;v\u003ce.rows.length;v++){w=e.rows[v],m=e.lines[v];let g=F(\"qty\").trim();(!/^[0-9]+(?:\\.0+)?$/.test(g)||+g>1e9)&&d(\"quantity\",o,m);let E=Number(g);if(E===0){p.zero++;continue}let z=D(\"batch\"),W=r.style?D(\"style\"):\"\",O=D(\"code\");c&&O!==_t(O)&&(O=_t(O),p.stripped++),O||(p.blank+=E);let N=vi(z,W);n.has(N)||n.set(N,{batch:z,style:W,a:new Map,b:new Map,ar:0,br:0});let S=n.get(N);if(kt(S[i],O,E),S[x=i+\"r\"]||(S[x]=m),p.units+=E,f){let I=Pt(F(\"date\").trim(),r.format);I||d(\"date\",o,m),s.has(z)&&s.get(z)!==I&&d(\"days\",o,m),s.set(z,I)}}p.units||d(\"emptyQty\",o),a[i]=p}function di(e,t){let i=\"\",s=0;for(let[n,r]of e){let a=r-K(t,n);if(!(a\u003c=0)){if(s||!n)return null;s=a,i=n}}return s?{code:i,units:s}:null}function Qs(e,t){let{a:i,b:s,batch:n,style:r}=t;for(let f of i.keys())e.usedA.add(f);for(let f of s.keys())e.usedB.add(f);let a=di(i,s),o=di(s,i);if(!a||!o||a.units!==o.units)return;let l=vi(a.code,o.code);e.bins.has(l)||e.bins.set(l,{a:a.code,b:o.code,batches:new Set,products:new Set,example:n,ref:r});let c=e.bins.get(l);c.batches.add(n),c.products.add(r),e.isolated++}function Ks(e,t,i){let s=new Map,n=new Map;for(let c of e.bins.values())kt(s,c.a,c.batches.size),kt(n,c.b,c.batches.size);let r=[],a=0,o=0,l=0;for(let c of e.bins.values()){let{a:f,b:h,batches:u,products:p,example:A,ref:w}=c,m=u.size,F=s.get(f),D=n.get(h);if(e.usedB.has(f)||e.usedA.has(h)){o++;continue}if(m\u003c5||t&&p.size\u003c3){a++;continue}if(100*m\u003c95*Math.max(F,D)){l++;continue}r.push({a:f,b:h,n:m,refs:p.size,left:F,right:D,example:A,ref:w})}return r.length>3e3&&d(\"many\"),Object.assign(i,{weak:a,shared:o,divided:l,isolated:e.isolated,distinct:e.bins.size}),r.sort((c,f)=>f.n-c.n||Gs(c.a,f.a))}function Ys(e,t){let i=new Map,s=new Map;for(let n of e)i.set(n.a,n),s.set(n.b,n),Object.assign(n,{need:0,fit:0,oldMatch:0,blocks:0,occurs:0,miss:0,lossRisk:0,sample:null,counter:null});for(let{a:n,b:r,batch:a,style:o,ar:l,br:c}of t){for(let[f,h]of n){let u=s.get(f);u&&(u.blocks+=h,u.counter??(u.counter={batch:a,style:o,ar:l,br:c}));let p=i.get(f);if(!p)continue;let A=Math.min(h,K(r,f)),w=Math.min(h,Math.max(K(r,p.b)-K(n,p.b),0));p.need+=h,p.fit+=w,p.oldMatch+=A,p.occurs++,w>0&&(p.sample??(p.sample={batch:a,style:o,ar:l,br:c})),w\u003ch&&(p.miss+=h-w,p.counter??(p.counter={batch:a,style:o,ar:l,br:c}))}for(let[f,h]of r){let u=i.get(f);u&&(u.lossRisk+=h,u.counter??(u.counter={batch:a,style:o,ar:l,br:c}))}}}function gi(e,t,i,s,n,r=null){[\"hash\",\"date\",\"book\"].includes(n.mode)||d(\"badBook\"),n.mode===\"date\"&&!Pt(n.cut)&&d(\"cut\"),n.mode===\"book\"&&(!r||n.dot!==r.dot||n.trim!==r.trim||n.style!==r.style)&&d(\"badBook\");let a=new Map,o=new Map,l={learn:0,trial:0,undated:0,unknown:0,lr:0,matched:0,products:0,held:0};ci(e,i,\"a\",a,o,n,l),ci(t,s,\"b\",a,o,n,l);let c=new Set,f=new Set,h=new Set,u=new Set,p=[],A={bins:new Map,usedA:new Set,usedB:new Set,isolated:0};for(let F of o.values()){let{batch:D,style:x,a:v,b:g}=F,E=a.get(D);if(v.size&&g.size&&l.matched++,n.mode===\"date\"&&!E){h.add(D);for(let z of g.values())l.unknown+=z;continue}n.mode===\"book\"||(n.mode===\"date\"?E>=n.cut:js(D)===0)?(f.add(D),p.push(F),v.size&&g.size&&l.held++):(c.add(D),u.add(x),v.size&&g.size&&l.lr++,Qs(A,F))}l.learn=c.size,l.trial=f.size,l.undated=h.size,l.products=u.size,n.mode!==\"book\"&&!c.size&&d(\"noTrain\"),f.size||d(\"noTest\");let w=n.mode===\"book\"?r.pairs:Ks(A,n.style,l);Ys(w,p);let m={groups:p,pairs:w,facts:l,opt:n};return m.defaulted=w.flatMap((F,D)=>F.fit&&!(F.blocks||F.lossRisk)?[D]:[]),m}function Rt(e){let t=0;for(let i of e.values())t+=i;return t}function pi(e,t){let i=0;for(let[s,n]of e)s&&(i+=Math.min(K(t,s),n));return i}function zt(e,t,i=\"open\",s=null){let n=ue(e,t),r=new Map(n.map(f=>[f.a,f.b])),a=new Set,o=new Set,l={left:0,right:0,initial:0,after:0,added:Rt(n.map(f=>f.fit)),lost:Rt(n.map(f=>f.oldMatch)),oldBatches:0,newBatches:0,plus:0,minus:0,moved:0,overlap:0,open:0,broken:0,fixed:0,hits:0,shown:[]},c=typeof i==\"number\"?e.pairs[i]:null;for(let f of e.groups){let{a:h,b:u,batch:p,style:A,ar:w,br:m}=f,F=Rt(h),D=Rt(u),x=h,v=!1;for(let N of h.keys())if(r.has(N)){x=new Map,v=!0;for(let[S,I]of h)kt(x,r.get(S)??S,I);break}let g=pi(h,u),E=v?pi(x,u):g;l.initial+=g,l.after+=E,l.left+=F,l.right+=D;let z=g===F&&g===D,W=E===F&&E===D;if(z||a.add(p),W||o.add(p),z&&!W&&l.broken++,W&&!z&&l.fixed++,v&&l.moved++,x.size\u003ch.size&&l.overlap++,!!(c?h.has(c.a)||u.has(c.a)||h.has(c.b)||u.has(c.b):i===\"changed\"?v:i===\"lost\"?E\u003cg:i===\"all\"||!W)&&(l.hits++,!(!s&&l.shown.length>=24)))if(s)for(let N of new Set([...h.keys(),...x.keys(),...u.keys()])){let S=K(x,N),I=K(u,N);s([p,A,w||\"\",m||\"\",N,K(h,N),S,I,N?Math.min(S,I):0,N?Math.max(S-I,0):S,N?Math.max(I-S,0):I,r.get(N)||\"\"])}else{let N=S=>[...S].slice(0,4);l.shown.push({batch:p,style:A,ar:w,br:m,was:g,now:E,left:F,right:D,a:N(h),b:N(u),x:N(x),alen:h.size,blen:u.size,xlen:x.size})}}for(let f of a)o.has(f)||l.plus++;for(let f of o)a.has(f)||l.minus++;return l.oldBatches=e.facts.trial-a.size,l.newBatches=e.facts.trial-o.size,l.open=o.size,(l.after-l.initial!==l.added-l.lost||l.newBatches-l.oldBatches!==l.plus-l.minus)&&d(\"consistency\"),l}function Js(e){let t=String(e??\"\");return typeof e==\"string\"&&/^[\\s\\uFEFF]*[=+\\-@＝＋－＠]/u.test(t)&&(t=\"'\"+t),'\"'+t.replace(/\"/g,'\"\"')+'\"'}function tn(){let e=\"\",t=0,i=[\"\\uFEFF\"];return{push:n=>{let r=n.map(Js).join(\",\")+`\\r\n`;t+=r.length,t>44e6&&d(\"hugeExport\"),e+=r,e.length>128*1024&&(i.push(e),e=\"\")},download:()=>({text:i.join(\"\")+e,type:\"text/csv;charset=utf-8\"})}}function mi(e,t,i,s,n){let r=ue(e,t),a=tn(),o=new Set(r);if(i===\"book\")return{text:Zs(e,t),type:\"application/json\"};if(i===\"review\"){a.push((n?\"\\u8BD5\\u7B97,\\u5DE6\\u7801,\\u53F3\\u7801,\\u8BAD\\u7EC3\\u6279\\u6B21,\\u8BAD\\u7EC3\\u6B3E\\u6570,\\u5DE6\\u7801\\u7968,\\u53F3\\u7801\\u7968,\\u8BAD\\u7EC3\\u4F8B\\u6279\\u6B21,\\u8BAD\\u7EC3\\u4F8B\\u6B3E\\u53F7,\\u68C0\\u67E5\\u51FA\\u73B0\\u7EC4\\u6570,\\u5DE6\\u4FA7\\u4EF6\\u6570,\\u53EF\\u65B0\\u589E\\u5339\\u914D,\\u4ECD\\u65E0\\u5BF9\\u5E94,\\u5C06\\u5931\\u539F\\u5339\\u914D,\\u5DE6\\u4FA7\\u5DF2\\u6709\\u76EE\\u6807\\u7801\\u4EF6\\u6570,\\u53F3\\u4FA7\\u5DF2\\u6709\\u539F\\u7801\\u4EF6\\u6570,\\u652F\\u6301\\u6279\\u6B21\\u793A\\u4F8B,\\u53CD\\u4F8B\\u6216\\u5F85\\u67E5\\u6279\\u6B21,\\u4EBA\\u5DE5\\u7ED3\\u8BBA,\\u6838\\u5BF9\\u4F9D\\u636E\":\"Trial,From,To,Training batches,Training styles,From votes,To votes,Example batch,Example style,Check groups,Left units,New matches,Still unmatched,Lost matches,Target on left,Source on right,Example match,Example to check,Decision,Evidence\").split(\",\"));for(let l of e.pairs)a.push([o.has(l)?1:0,l.a,l.b,l.n,e.opt.style?l.refs:\"\",l.left,l.right,l.example,l.ref,l.occurs,l.need,l.fit,l.miss,l.oldMatch,l.blocks,l.lossRisk,l.sample?.batch,l.counter?.batch,\"\",\"\"])}else i===\"trace\"?(a.push((n?\"\\u6279\\u6B21\\u6216\\u8BA2\\u5355,\\u6B3E\\u53F7,\\u5DE6\\u9996\\u8BB0\\u5F55,\\u53F3\\u9996\\u8BB0\\u5F55,\\u7F16\\u7801,\\u539F\\u5DE6\\u4EF6\\u6570,\\u8BD5\\u7B97\\u5DE6\\u4EF6\\u6570,\\u53F3\\u4EF6\\u6570,\\u8BD5\\u7B97\\u5BF9\\u4E0A,\\u5F85\\u67E5\\u5DE6,\\u5F85\\u67E5\\u53F3,\\u8BE5\\u539F\\u7801\\u8BD5\\u7B97\\u4E3A\":\"Batch or order,Style,First left record,First right record,Code,Original left,Trial left,Right,Trial matched,Left to check,Right to check,Trial alias for this code\").split(\",\")),zt(e,t,s,a.push)):d(\"badBook\");return a.download()}var ft=null,ut=null,q=null,Y=null;async function en(e,t,i){(!e?.size||e.size>k.bytes)&&d(\"size\");let s=new Uint8Array(e.bytes);if(/\\.xlsx$/i.test(e.name)){let r;try{return r=he(s),ui(s,t,r)}catch(a){throw a.detail||(a.detail=[\"xlsx\"]),r?.length>1&&(a.sheets=r.map(o=>o.name),a.sheet=t),a}}/\\.(csv|tsv|txt)$/i.test(e.name)||d(\"type\");let n=Ae(s,i);return{...At(n.text),enc:n.enc}}self.onmessage=async({data:e})=>{try{if(e.op===\"load\"){q=null,e.side===\"L\"?ft=null:ut=null;let t=await en(e.file,e.sheet,e.enc);e.side===\"L\"?ft=t:ut=t,self.postMessage({table:Ft(t)})}else if(e.op===\"demo\")q=null,Y=null,ft=At(e.a),ut=At(e.b),self.postMessage({a:Ft(ft),b:Ft(ut)});else if(e.op===\"book\"){q=null,Y=null,(!e.file?.size||e.file.size>1e6)&&d(\"badBook\");try{Y=xi(new TextDecoder(\"utf-8\",{fatal:!0}).decode(e.file.bytes))}catch{d(\"badBook\")}self.postMessage({n:Y.pairs.length,style:Y.style,dot:Y.dot,trim:Y.trim})}else if(e.op===\"run\")q=null,(!ft||!ut)&&d(\"choose\"),q=gi(ft,ut,e.ca,e.cb,e.opt,Y),self.postMessage({pairs:q.pairs,selected:q.defaulted,facts:q.facts,stats:zt(q,q.defaulted)});else if(e.op===\"refresh\")self.postMessage({stats:zt(q,e.active,e.trace)});else if(e.op===\"export\"){let{text:t,type:i}=mi(q,e.active,e.kind,e.trace,e.zh),s=new TextEncoder().encode(t).buffer;self.postMessage({download:s,type:i},[s])}else d(\"problem\")}catch(t){self.postMessage({error:t.detail||[\"problem\"],sheets:t.sheets,sheet:t.sheet})}};})();\n/*! Bundled license information:\n\nxmlchars/xml/1.0/ed5.js:\n  (**\n   * Character classes and associated utilities for the 5th edition of XML 1.0.\n   *\n   * @author Louis-Dominique Dubeau\n   * @license MIT\n   * @copyright Louis-Dominique Dubeau\n   *)\n\nxmlchars/xml/1.1/ed2.js:\n  (**\n   * Character classes and associated utilities for the 2nd edition of XML 1.1.\n   *\n   * @author Louis-Dominique Dubeau\n   * @license MIT\n   * @copyright Louis-Dominique Dubeau\n   *)\n\nxmlchars/xmlns/1.0/ed3.js:\n  (**\n   * Character class utilities for XML NS 1.0 edition 3.\n   *\n   * @author Louis-Dominique Dubeau\n   * @license MIT\n   * @copyright Louis-Dominique Dubeau\n   *)\n*/\n";
+  const cleanCopy = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  function el(tag, text, cls) {
+    const x = document.createElement(tag);
+    if (text != null) x.textContent = text;
+    if (cls) x.className = cls;
+    return x;
+  }
+  function linkButton(text, task, cls = "under") {
+    const b = el("button", text, cls);
+    b.type = "button";
+    b.onclick = task;
+    return b;
+  }
+  function opt(v, label) {
+    const o = el("option", label);
+    o.value = v;
+    return o;
+  }
+  function table(headers, rows) {
+    const content = el("table"),
+      head = el("thead"),
+      h = el("tr"),
+      body = el("tbody");
+    for (const title of headers) {
+      const th = el("th", title);
+      th.scope = "col";
+      h.append(th);
+    }
+    head.append(h);
+    for (const row of rows) {
+      const tr = el("tr");
+      for (const [i, item] of row.entries()) {
+        const td = el("td");
+        td.dataset.name = headers[i];
+        td.append(item ?? "");
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+    content.append(head, body);
+    return content;
+  }
+  function list(host, name, cols, rows) {
+    const wrap = el("div", null, "tableScroll");
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", name);
+    wrap.tabIndex = 0;
+    wrap.append(table(cols, rows));
+    host.replaceChildren(wrap);
+  }
+  list(
+    $("months"),
+    t("按月核对", "Monthly check"),
+    t(
+      ["月份", "订单件数", "拣货件数", "可匹配件数", "整批对上", "总批次"],
+      ["Month", "Orders · units", "Picks · units", "Units matched", "Whole batches", "Batches"],
+    ),
+    [{"month":7,"paired_codes":8,"left":18390,"right":17213,"initial":11786,"after":17213,"union_batches":818,"full_before":89,"full_after":570,"lost":0},{"month":8,"paired_codes":9,"left":23205,"right":22266,"initial":14834,"after":22266,"union_batches":981,"full_before":107,"full_after":795,"lost":0},{"month":9,"paired_codes":8,"left":20942,"right":20307,"initial":13758,"after":20307,"union_batches":870,"full_before":175,"full_after":759,"lost":0},{"month":10,"paired_codes":8,"left":16834,"right":16158,"initial":10929,"after":16158,"union_batches":701,"full_before":40,"full_after":601,"lost":0}].map((r) => [
+      zh ? r.month + " 月" : ["July", "August", "September", "October"][r.month - 7],
+      n(r.left),
+      n(r.right),
+      n(r.initial) + " → " + n(r.after),
+      n(r.full_before) + " → " + n(r.full_after),
+      n(r.union_batches),
+    ]),
+  );
+  function trial() {
+    const mask = [1, 2, 4].reduce((m, k) => m + ($("s" + k).checked ? k : 0), 0);
+    const [hit, whole, plus, minus, more, lost] = story.states[mask];
+    $("shoeCode").textContent = mask & 2 ? (mask & 1 ? "10.5" : "21.5") : mask & 1 ? "10.5" : "105";
+    for (const [id, q] of Object.entries({ hit, whole, plus, minus })) $(id).textContent = n(q);
+    const percent = (k) => (100 * k) / story.b + "%";
+    $("base").setAttribute("width", percent(story.states[0][0] - minus));
+    $("more").setAttribute("x", percent(story.states[0][0] - minus));
+    $("more").setAttribute("width", percent(plus));
+    $("loss").setAttribute("x", percent(hit));
+    $("loss").setAttribute("width", percent(minus));
+    let msg =
+      mask === 0
+        ? t(
+            "试试第一条。两边同批、同款、同码的件数，能多对上多少？",
+            "Try the first switch. How many more units will match within a batch and style?",
+          )
+        : mask & 2
+          ? t(
+              "215 原本就能对上 215.0。多改这一条，丢了 40 件，拆散了 3 个原本对上的批次。",
+              "215 already matched 215.0. Adding this guess loses 40 units and breaks 3 batches.",
+            )
+          : mask === 5
+            ? t(
+                "拣货侧全部对上，订单侧仍多 3,427 件。还有 645 批需要核对。",
+                "Every pick unit matches. Orders still have 3,427 extra units across 645 batches.",
+              )
+            : mask === 1
+              ? t(
+                  "新对上 8,287 件，整批对齐的多了 260 批。把第二条也打开试试。",
+                  "8,287 more units and 260 more complete batches. Try adding the second switch.",
+                )
+              : t(
+                  "另 8 组多对上 16,350 件。再加 105 这一组，能一起补齐许多批次。",
+                  "These eight recover 16,350 matches. Try adding 105 to complete more batches.",
+                );
+    $("storyNote").textContent = msg;
+    $("storyNote").classList.toggle("warn", !!(mask & 2));
+  }
+  for (const k of [1, 2, 4]) $("s" + k).onchange = trial;
+  $("storyReset").onclick = () => {
+    for (const k of [1, 2, 4]) $("s" + k).checked = false;
+    trial();
+  };
+  trial();
+  list(
+    $("votes"),
+    t("训练样本", "Training evidence"),
+    t(["左码", "右码", "批次", "款号数"], ["From", "To", "Batches", "Styles"]),
+    story.pairs.map((p) => [p[0], p[1], n(p[2]), n(p[3])]),
+  );
+  function download(blob, name) {
+    const a = el("a"),
+      url = URL.createObjectURL(blob);
+    a.download = name;
+    a.href = url;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  $("offline").onclick = () =>
+    download(
+      new Blob([cleanCopy], { type: "text/html;charset=utf-8" }),
+      "one-decimal-" + t("zh", "en") + ".html",
+    );
+  for (const [btn, k] of [
+    ["sampleA", "orders"],
+    ["sampleB", "picks"],
+  ]) {
+    $(btn).onclick = () =>
+      download(
+        new Blob(["\ufeff", seed[k]], { type: "text/csv;charset=utf-8" }),
+        "sample-" + k + ".csv",
+      );
+  }
+  const aliases = {
+    batch: [
+      "batch",
+      "batchid",
+      "batchnumber",
+      "wavenumber",
+      "wave",
+      "waveid",
+      "batchno",
+      "order",
+      "orderid",
+      "ordernumber",
+      "orderno",
+      "shipmentid",
+      "批号",
+      "批次号",
+      "批次",
+      "波次号",
+      "订单编号",
+      "订单号",
+      "订单",
+      "出库单号",
+      "单号",
+    ],
+    code: [
+      "sizeus",
+      "size",
+      "sku",
+      "productsku",
+      "prodsku",
+      "productcode",
+      "skuid",
+      "idcode",
+      "itemsku",
+      "code",
+      "编码",
+      "商品编号",
+      "货号编码",
+      "货品编码",
+      "商家编码",
+      "商品编码",
+      "尺码",
+      "规格",
+      "规格编码",
+      "仓库sku",
+      "商品sku",
+      "平台sku",
+    ],
+    style: [
+      "style",
+      "styleid",
+      "referencenumber",
+      "reference",
+      "parent",
+      "parentcode",
+      "stylecode",
+      "ref",
+      "model",
+      "family",
+      "styleno",
+      "款号",
+      "款式",
+      "货号",
+      "型号",
+      "款式编码",
+      "父sku",
+      "商品款号",
+    ],
+    qty: [
+      "qty",
+      "prodqty",
+      "quantity",
+      "units",
+      "count",
+      "quantityunits",
+      "quantitytopickunits",
+      "orderqty",
+      "pickqty",
+      "数量",
+      "件数",
+      "数量件",
+      "实发数量",
+      "商品数量",
+      "拣货数量",
+      "应拣数量",
+      "需求数量",
+      "下单数量",
+    ],
+    date: [
+      "day",
+      "date",
+      "created",
+      "orderdate",
+      "creationdate",
+      "createdat",
+      "timestamp",
+      "日期",
+      "创建时间",
+      "下单时间",
+      "订单日期",
+      "创建日期",
+      "时间",
+    ],
+  };
+  const fields = {
+    batch: t("订单或批次", "Order or batch"),
+    code: t("对照编码", "Code"),
+    style: t("款号（可选）", "Style (optional)"),
+    qty: t("件数", "Quantity"),
+    date: t("日期", "Date"),
+  };
+  function guess(header, k) {
+    const h = header.map((s) => s.toLowerCase().replace(/[\s_.\-()（）]/gu, ""));
+    for (const key of aliases[k]) {
+      const i = h.indexOf(key);
+      if (i >= 0 && i === h.lastIndexOf(key)) return i;
+    }
+    return -1;
+  }
+  const state = {
+    file: {},
+    panel: {},
+    book: null,
+    worker: null,
+    data: null,
+    active: [],
+    page: 0,
+    busy: false,
+    sample: false,
+  };
+  const names = { L: t("左表", "Left"), R: t("右表", "Right") };
+  const problems = {
+    localRead: t(
+      "未能读取这份文件。确认已保存到本机，然后重新选择。",
+      "Could not read this file. Save a local copy and select it again.",
+    ),
+    type: t("请选择 CSV、TSV、TXT 或 XLSX。", "Choose a CSV, TSV, TXT or XLSX file."),
+    size: t(
+      "文件为空或超过 32 MiB，请分成成对的完整批次。",
+      "Empty file or more than 32 MiB. Split by whole batches on both sides.",
+    ),
+    extent: t(
+      "表格太宽、行数或展开体积过大。只保留核对列，按整批拆分再试。",
+      "The table is too large or wide. Keep the necessary columns and split by whole batches.",
+    ),
+    empty: t("至少需要一行表头和一行数据。", "Include headers and at least one data row."),
+    header: t(
+      "请让首行直接列出每列名称，不要空白列名或公式。",
+      "Use a header row with a name for each column, without blanks or formulas.",
+    ),
+    width: t("记录比表头多出字段。", "A record has more fields than the header."),
+    csv: t("引号不成对或分隔符有误。", "Check quotes and separators."),
+    encoding: t(
+      "无法读取字符。试选 GB18030、Windows-1252，或导出 UTF-8。",
+      "Try GB18030, Windows-1252 or export as UTF-8.",
+    ),
+    xlsx: t(
+      "请用普通 XLSX 值表或导出 CSV。不支持加密或特殊工作簿。",
+      "Use a plain XLSX file with values or export a CSV. Protected and specialized books are unsupported.",
+    ),
+    base1904: t(
+      "请把 1904 日期系统的工作簿导出为 CSV。",
+      "Use CSV for a workbook with the 1904 date system.",
+    ),
+    merged: t(
+      "包含合并单元格，请另存一张干净的值表。",
+      "Unmerge cells and save a clean table of values.",
+    ),
+    number: t(
+      "标识过长或以科学计数法保存。请从原系统按文本导出。",
+      "Long numeric ID or exponent format. Export IDs as text from the original system.",
+    ),
+    formula: t(
+      "所选列有公式，请核对后粘贴为值。",
+      "A selected cell contains a formula. Verify and paste values before checking.",
+    ),
+    badCell: t(
+      "所选列含无效单元格，请核对原表。",
+      "A selected cell contains an error. Check the source file.",
+    ),
+    map: t("请为每项选一个不同的列。", "Choose a distinct column for each required field."),
+    style: t("款号应两边都选，或两边都留空。", "Choose style on both sides or neither."),
+    badId: t(
+      "检查空白标识、控制符或超过 160 个字符的标识。",
+      "Look for missing IDs, control characters or IDs over 160 characters.",
+    ),
+    quantity: t(
+      "件数须为 0 至 10 亿的整数，不带千分位符号。",
+      "Use whole quantities between zero and one billion without thousands separators.",
+    ),
+    emptyQty: t("没有正件数可供核对。", "No positive quantities to compare."),
+    date: t(
+      "请核对左表日期格式。Excel 数字日期需选择序号。",
+      "Check the left date format. Use serial mode for numeric dates in Excel.",
+    ),
+    days: t(
+      "一个批次包含不同日期。请用唯一批次号与单一日期，或切换到按编号分组。",
+      "An ID spans dates. Use one date per batch or switch to the ID split.",
+    ),
+    cut: t("请选择检查开始日期。", "Choose a start date."),
+    noTrain: t(
+      "没有可用于找规律的早期批次，请调整日期或加入更多记录。",
+      "No batches to learn from. Adjust the date or include more records.",
+    ),
+    noTest: t(
+      "没有检查批次。请调整日期、加入更多记录或载入规则检查全部。",
+      "No batches to test. Adjust the date, include more records or load saved rules.",
+    ),
+    choose: t("请先放入左右两份文件。", "Choose both files first."),
+    badBook: t(
+      "规则文件与当前设置不符。请使用本页保存的原始 JSON，并核对款号选项。",
+      "Use a rules JSON saved here. Check that the style mapping matches its settings.",
+    ),
+    nothing: t("请先选择要保存的候选。", "Choose at least one pair to save."),
+    many: t(
+      "候选超过 3,000 对，请先按独立仓库或商品线拆分。",
+      "Over 3,000 pairs. Split by independent warehouse or product line.",
+    ),
+    hugeExport: t("明细过大，请缩小导出范围。", "Too many details. Narrow the filter."),
+    problem: t(
+      "核对未完成。请清空，再尝试较小的值表。",
+      "Could not complete the check. Clear and try a smaller table of values.",
+    ),
+  };
+  function alertBox(detail, side) {
+    const [kind, a, b, c] = detail || [];
+    const where = names[a] || names[side] || "";
+    const rec = names[a] ? b : typeof a === "number" ? a : null;
+    const prefix = [where, rec ? t("记录 " + n(rec), "Record " + n(rec)) : "", fields[c] || ""]
+      .filter(Boolean)
+      .join(" · ");
+    $("failure").textContent = (prefix ? prefix + " — " : "") + (problems[kind] || problems.problem);
+    $("failure").hidden = false;
+    $("status").textContent = "";
+    $("failure").focus();
+  }
+  function invalidate() {
+    $("status").textContent = "";
+    $("failure").hidden = true;
+    $("report").hidden = true;
+    state.data = null;
+    state.active = [];
+    state.page = 0;
+    for (const id of [
+      "cases",
+      "proposals",
+      "balance",
+      "processing",
+      "trace",
+      "pairPages",
+      "caseHint",
+      "split",
+      "choiceNote",
+    ])
+      $(id).replaceChildren();
+  }
+  function lock(v) {
+    state.busy = v;
+    document.body.classList.toggle("busy", v);
+    for (const host of [
+      $("tables"),
+      $("report"),
+      document.querySelector(".settings"),
+      $("run"),
+      $("demo"),
+      $("demoTop"),
+    ])
+      host.inert = v;
+  }
+  async function request(m, done) {
+    if (state.busy) return;
+    lock(true);
+    $("failure").hidden = true;
+    $("status").textContent = t("在本机核对中…", "Checking locally…");
+    try {
+      if (!state.worker) {
+        const url = URL.createObjectURL(new Blob([engine], { type: "text/javascript" }));
+        state.worker = new Worker(url);
+        URL.revokeObjectURL(url);
+      }
+      const worker = state.worker;
+      const send = [];
+      if (m.file) {
+        const file = m.file;
+        if (!file.size || file.size > (m.op === "book" ? 1000000 : 33554432)) {
+          lock(false);
+          alertBox([m.op === "book" ? "badBook" : "size"], m.side);
+          return;
+        }
+        try {
+          const bytes = await file.arrayBuffer();
+          if (state.worker !== worker) return;
+          send.push(bytes);
+          m.file = { size: file.size, name: file.name, bytes };
+        } catch {
+          if (state.worker === worker) {
+            lock(false);
+            alertBox(["localRead"], m.side);
+          }
+          return;
+        }
+      }
+      worker.onmessage = ({ data }) => {
+        if (state.worker !== worker) return;
+        lock(false);
+        $("status").textContent = "";
+        if (data.error) {
+          if (data.sheets && m.side) {
+            const panel = $("page" + m.side);
+            panel.replaceChildren(...data.sheets.map((v, i) => opt(i, v)));
+            panel.value = String(data.sheet);
+            $("pageBox" + m.side).hidden = false;
+          }
+          alertBox(data.error, m.side);
+        } else {
+          if (data.download) data.blob = new Blob([data.download], { type: data.type });
+          done(data);
+        }
+      };
+      worker.onerror = () => {
+        if (state.worker !== worker) return;
+        clear();
+        alertBox(["problem"]);
+      };
+      worker.postMessage(m, send);
+    } catch {
+      clear();
+      alertBox(["problem"]);
+    }
+  }
+  function optionMode() {
+    const mode = $("mode").value;
+    $("dayOpts").hidden = mode !== "date";
+    $("bookOpts").hidden = mode !== "book";
+    for (const k of ["trim", "dot"]) $(k).disabled = mode === "book";
+    if (mode === "book" && state.book) for (const k of ["trim", "dot"]) $(k).checked = state.book[k];
+    $("modeNote").textContent =
+      mode === "date"
+        ? t(
+            "日期取左表当日。整批放在同一侧。找不到左表日期的纯右批次会单列，不参加检查。",
+            "Date comes from the left. Each batch must have one day. Right-only IDs with no left date are counted separately.",
+          )
+        : mode === "hash"
+          ? t(
+              "同一编号只在一组。按编号稳定分组，检查组只用来模拟规则效果，不代表更晚的订单。",
+              "An ID always stays in one group. The held-out IDs test the trial pairs, regardless of time.",
+            )
+          : t(
+              "规则文件只在本机读取。沿用保存时的款号与格式设置，新数据出现旧码冲突时默认不选。",
+              "Saved rules remain local. Match the saved style and format settings. Conflicted pairs start unchecked.",
+            );
+    const dt = $("mapLdate");
+    if (dt) dt.parentElement.hidden = mode !== "date";
+  }
+  function resetSide(s) {
+    state.file[s] = null;
+    state.panel[s] = null;
+    $("file" + s).value = "";
+    $("page" + s).replaceChildren();
+    $("enc" + s).value = "auto";
+    $("zone" + s).classList.remove("loaded");
+    $("who" + s).textContent = t("放入文件，或点此选择", "Drop a file or browse");
+    $("format" + s).textContent = "XLSX · CSV · TSV / 32 MiB";
+    $("map" + s).hidden = true;
+    $("map" + s).replaceChildren();
+    $("pageBox" + s).hidden = true;
+    $("encBox" + s).hidden = false;
+  }
+  function clear() {
+    state.worker?.terminate();
+    state.worker = null;
+    lock(false);
+    invalidate();
+    for (const s of ["L", "R"]) resetSide(s);
+    state.sample = false;
+    $("sampleAlert").hidden = true;
+    state.book = null;
+    $("book").value = "";
+    $("bookState").textContent = "";
+    $("mode").value = "hash";
+    $("cut").value = "";
+    $("format").value = "ymd";
+    for (const k of ["dot", "trim"]) $(k).checked = false;
+    optionMode();
+  }
+  function fill(s, info, name) {
+    state.panel[s] = info;
+    $("who" + s).textContent = name;
+    $("zone" + s).classList.add("loaded");
+    const note = [n(info.n) + t(" 行", " rows"), info.header.length + t(" 列", " columns"), info.enc];
+    if (info.hidden) note.push(n(info.hidden) + t(" 隐藏行", " hidden rows"));
+    if (info.formulas) note.push(n(info.formulas) + t(" 公式或错误单元格", " formula or error cells"));
+    $("format" + s).textContent = note.filter(Boolean).join(" · ");
+    $("encBox" + s).hidden = state.sample || info.sheets.length > 0;
+    $("pageBox" + s).hidden = info.sheets.length < 2;
+    $("page" + s).replaceChildren(...info.sheets.map((v, i) => opt(i, v)));
+    $("page" + s).value = String(info.sheet);
+    const target = $("map" + s);
+    target.replaceChildren();
+    target.hidden = false;
+    for (const field of ["batch", "code", "qty", "style", ...(s === "L" ? ["date"] : [])]) {
+      const label = el("label"),
+        sel = el("select"),
+        example = el("small");
+      sel.id = "map" + s + field;
+      label.htmlFor = sel.id;
+      sel.setAttribute("aria-label", names[s] + " · " + fields[field]);
+      sel.append(opt(-1, field === "style" ? t("不使用", "None") : t("请选择", "Choose column")));
+      info.header.forEach((title, j) => sel.append(opt(j, j + 1 + " · " + title)));
+      sel.value = String(guess(info.header, field));
+      function sample() {
+        const c = Number(sel.value);
+        example.textContent = c < 0 ? "" : info.examples.map((r) => r[c] || "—").join("  ·  ");
+        example.hidden = c < 0;
+      }
+      sel.onchange = () => {
+        invalidate();
+        sample();
+      };
+      sample();
+      label.append(el("span", fields[field]), sel, example);
+      target.append(label);
+    }
+    optionMode();
+  }
+  function upload(s, file, sheet = 0) {
+    if (!file || state.busy) return;
+    if (state.sample) clear();
+    invalidate();
+    state.file[s] = file;
+    state.panel[s] = null;
+    $("who" + s).textContent = file.name;
+    $("format" + s).textContent = t("等待读取", "Waiting for input");
+    $("map" + s).hidden = true;
+    $("map" + s).replaceChildren();
+    $("zone" + s).classList.remove("loaded");
+    $("encBox" + s).hidden = /\.xlsx$/i.test(file.name);
+    $("pageBox" + s).hidden = true;
+    request({ op: "load", side: s, file, sheet, enc: $("enc" + s).value }, (r) => {
+      fill(s, r.table, file.name);
+      $("status").textContent =
+        names[s] +
+        " · " +
+        n(r.table.n) +
+        t(" 行已读取。请核对列名与样本。", " rows loaded. Check headings and samples.");
+    });
+  }
+  for (const s of ["L", "R"]) {
+    const input = $("file" + s),
+      zone = $("zone" + s);
+    input.onchange = () => {
+      const f = input.files[0];
+      input.value = "";
+      upload(s, f);
+    };
+    $("enc" + s).onchange = () => upload(s, state.file[s]);
+    $("page" + s).onchange = () => upload(s, state.file[s], Number($("page" + s).value));
+    zone.ondragover = (e) => {
+      e.preventDefault();
+      zone.classList.add("drag");
+    };
+    zone.ondragleave = () => zone.classList.remove("drag");
+    zone.ondrop = (e) => {
+      e.preventDefault();
+      zone.classList.remove("drag");
+      if (e.dataTransfer.files.length !== 1) {
+        alertBox(["choose"], s);
+        return;
+      }
+      upload(s, e.dataTransfer.files[0]);
+    };
+  }
+  for (const action of ["dragover", "drop"])
+    document.addEventListener(action, (e) => e.preventDefault());
+  function columns(s) {
+    const result = {};
+    for (const k of Object.keys(fields)) result[k] = Number($("map" + s + k)?.value ?? -1);
+    return result;
+  }
+  $("book").onchange = () => {
+    const file = $("book").files[0];
+    state.book = null;
+    invalidate();
+    $("bookState").textContent = "";
+    if (!file) return;
+    request({ op: "book", file }, (info) => {
+      state.book = info;
+      $("bookState").textContent =
+        n(info.n) +
+        t(" 对 · ", " pairs · ") +
+        (info.style ? t("须选择款号", "Use style") : t("不选款号", "No style"));
+      optionMode();
+    });
+  };
+  for (const k of ["mode", "cut", "format", "trim", "dot"])
+    $(k).onchange = () => {
+      invalidate();
+      optionMode();
+    };
+  $("clear").onclick = () => {
+    clear();
+    $("status").textContent = t("已清空两张表和规则。", "Cleared files and rules.");
+  };
+  function act() {
+    invalidate();
+    if (!state.panel.L || !state.panel.R) return alertBox(["choose"]);
+    const ca = columns("L"),
+      cb = columns("R");
+    if (ca.style < 0 !== cb.style < 0) return alertBox(["style"]);
+    const mode = $("mode").value;
+    if (mode === "book" && !state.book) return alertBox(["badBook"]);
+    const opt = {
+      style: ca.style >= 0,
+      mode,
+      cut: $("cut").value,
+      format: $("format").value,
+      trim: $("trim").checked,
+      dot: $("dot").checked,
+    };
+    request({ op: "run", ca, cb, opt }, (reply) => {
+      state.data = { ...reply, opt };
+      state.active = reply.selected.slice();
+      render();
+      $("reportTitle").focus({ preventScroll: true });
+      $("report").scrollIntoView();
+    });
+  }
+  $("run").onclick = act;
+  function demo() {
+    clear();
+    state.sample = true;
+    $("sampleAlert").hidden = false;
+    $("mode").value = "date";
+    $("cut").value = "2026-06-01";
+    request({ op: "demo", a: seed.orders, b: seed.picks }, (r) => {
+      fill("L", r.a, t("示例 · 订单", "Sample orders"));
+      fill("R", r.b, t("示例 · 拣货", "Sample picks"));
+      act();
+    });
+  }
+  $("demo").onclick = demo;
+  $("demoTop").onclick = demo;
+  function detail(main, small, cls) {
+    const a = el("div", main, cls);
+    if (small) a.append(el("small", small));
+    return a;
+  }
+  function labels(g) {
+    const bits = [];
+    if (g.trimmed) bits.push(n(g.trimmed) + t(" 个字段去过空格", " trimmed fields"));
+    if (g.stripped) bits.push(n(g.stripped) + t(" 行去掉 .0", " rows stripped of .0"));
+    if (g.numeric)
+      bits.push(t("数字标识按底层值读取，检查前导零", "numeric ID values used, check leading zeros"));
+    return (
+      n(g.rows) +
+      t(" 行，", " rows, ") +
+      n(g.units) +
+      t(" 件", " units") +
+      " · " +
+      n(g.zero) +
+      t(" 行零件数已略过", " zero rows skipped") +
+      " · " +
+      n(g.blank) +
+      t(" 件缺码", " units missing codes") +
+      (bits.length ? " · " + bits.join(" · ") : "")
+    );
+  }
+  function render() {
+    const {
+      data: { opt, pairs, facts: f },
+    } = state;
+    $("report").hidden = false;
+    const book = opt.mode === "book";
+    $("reportTitle").textContent = state.sample
+      ? t("示例里有一组陷阱。", "A tempting pair fails the sample.")
+      : !f.held
+        ? t("检查集没有共同编号。", "No shared IDs in the check set.")
+        : book
+          ? t("旧规则到了新一批。", "How the saved pairs held up.")
+          : pairs.length
+            ? t(
+                "找到 " + n(pairs.length) + " 组待核候选。",
+                "Found " + n(pairs.length) + " possible pairs.",
+              )
+            : t("没有足够依据建议换码。", "Too little evidence to suggest a change.");
+    const split = book
+      ? t("载入规则，检查所有有正件数的批次。", "Using saved pairs on all positive-quantity batches. ")
+      : t(
+          "用 " + n(f.learn) + " 批找规律，另取 " + n(f.trial) + " 批检查。",
+          "Learned from " + n(f.learn) + " batches. Checked " + n(f.trial) + " other batches. ",
+        );
+    $("split").textContent =
+      (state.sample
+        ? t(
+            "虚构练习。A03 原来两边都是 85，试勾 85 → 8.5。 ",
+            "Invented sample. A03 uses 85 on both sides. Try 85 → 8.5. ",
+          )
+        : "") +
+      split +
+      (opt.mode === "date"
+        ? t("检查自 " + opt.cut + " 起的批次。", "Checking since " + opt.cut + ". ")
+        : "") +
+      (f.unknown
+        ? t(
+            "另有 " + n(f.unknown) + " 件只在右表，没有日期，未计入。",
+            n(f.unknown) + " undated right units excluded. ",
+          )
+        : "") +
+      (f.a.numeric || f.b.numeric
+        ? t(" 标识中有数字单元格，请查前导零。", " Numeric ID cells found. Verify leading zeros.")
+        : "");
+    $("choiceNote").textContent = pairs.length
+      ? t(
+          "默认勾选参考了本次检查结果，排除没增加匹配和编码冲突的候选。点“全选试算”看原建议的表现。投票和件数都可能被捆绑销售或稳定错发误导，改码前对照商品主档。",
+          "The default selection uses check results to skip conflicts and pairs with no gains. Use “Try all” for the original set. Verify the item master. Bundles and repeated errors can produce convincing votes.",
+        )
+      : t(
+          "查看共同的批次和款号是否足够。同一组只能各剩一个编码，且件数相同才能投票。仍可检查原始差额。",
+          "Check for shared IDs and styles. One equal-quantity residual code on each side is needed for a vote. The original differences remain available.",
+        );
+    $("processing").replaceChildren(
+      el("p", names.L + " · " + labels(f.a)),
+      el("p", names.R + " · " + labels(f.b)),
+      el(
+        "p",
+        t(
+          "有共同编号的检查组 " + n(f.held) + "。所有整批都要逐码、逐款相等，才计入整批对齐。",
+          "Shared check groups " + n(f.held) + ". A complete batch matches on every code and style.",
+        ),
+      ),
+    );
+    if (!book)
+      $("processing").append(
+        el(
+          "p",
+          t(
+            "训练中 " +
+              n(f.lr) +
+              " 组两边都有记录。" +
+              n(f.isolated) +
+              " 组可投票，候选去重后 " +
+              n(f.distinct) +
+              " 对。排除已有占用 " +
+              n(f.shared) +
+              " 对、支持不足 " +
+              n(f.weak) +
+              " 对和意见分散 " +
+              n(f.divided) +
+              " 对。",
+            n(f.lr) +
+              " shared training groups. " +
+              n(f.isolated) +
+              " isolated votes for " +
+              n(f.distinct) +
+              " distinct pairs. Excluded " +
+              n(f.shared) +
+              " occupied, " +
+              n(f.weak) +
+              " sparse and " +
+              n(f.divided) +
+              " divided pairs.",
+          ),
+        ),
+      );
+    if (opt.trim || opt.dot)
+      $("processing").append(
+        el(
+          "p",
+          t(
+            "已选择格式清理。如果原表有意义不同、写法相近的编码，去空格或去小数尾可能把它们混在一起。可取消选项重算。",
+            "Formatting options are on. Trimming spaces or dropping .0 can combine distinct codes. Run once without these options to compare.",
+          ),
+        ),
+      );
+    $("audit").open = !pairs.length;
+    $("trace").replaceChildren(
+      optNode("open", t("仍待查", "Still open")),
+      optNode("changed", t("受选项影响", "Affected")),
+      optNode("lost", t("匹配件数减少", "Fewer matches")),
+      optNode("all", t("全部检查组", "All check groups")),
+    );
+    for (const [i, p] of pairs.entries()) $("trace").append(optNode(i, p.a + " → " + p.b));
+    for (const k of ["none", "all", "restore", "pickReview", "saveBook"]) $(k).hidden = !pairs.length;
+    showPairs();
+    summarize();
+  }
+  const optNode = opt;
+
+  function filter() {
+    const v = $("trace").value;
+    return /^\d+$/.test(v) ? Number(v) : v;
+  }
+  function refresh(focus) {
+    request({ op: "refresh", active: state.active, trace: filter() }, (r) => {
+      state.data.stats = r.stats;
+      summarize();
+      if (focus && document.contains(focus)) focus.focus({ preventScroll: true });
+    });
+  }
+  function showPairs() {
+    const { pairs, opt } = state.data,
+      start = state.page * 10;
+    const box = $("proposals");
+    box.replaceChildren();
+    $("pairPages").replaceChildren();
+    if (!pairs.length) return;
+    const rows = pairs.slice(start, start + 10).map((q, k) => {
+      const i = k + start;
+      const lab = el("label", null, "pairCheck"),
+        check = el("input");
+      check.type = "checkbox";
+      check.checked = state.active.includes(i);
+      check.dataset.index = i;
+      lab.append(check, el("span", q.a + " → " + q.b));
+      check.onchange = () => {
+        state.active = check.checked
+          ? [...state.active, i].sort((a, b) => a - b)
+          : state.active.filter((v) => v !== i);
+        refresh(check);
+      };
+      const evidence = q.book
+        ? t("已载入", "Saved")
+        : detail(
+            n(q.n) + t(" 批", " batches"),
+            (opt.style ? n(q.refs) + t(" 款", " styles") + " · " : "") +
+              t("双向 ≥ ", "Both ≥ ") +
+              ((100 * q.n) / Math.max(q.left, q.right)).toFixed(1) +
+              "%",
+          );
+      const risk = q.lossRisk || q.blocks;
+      const reason = risk
+        ? t("同码已占用", "Code occupied")
+        : q.need === 0
+          ? t("未出现", "Unseen")
+          : q.miss
+            ? t("部分待查", "Check balance")
+            : t("查商品主档", "Verify master");
+      const example = q.counter || q.sample;
+      const note = detail(
+        reason,
+        example ? t("如 ", "e.g. ") + example.batch + (example.style ? " / " + example.style : "") : "",
+        risk ? "problem" : "",
+      );
+      const button = linkButton(t("看批次", "Inspect"), () => {
+        $("trace").value = String(i);
+        refresh($("trace"));
+        $("trace").scrollIntoView({ block: "center" });
+      });
+      return [
+        lab,
+        evidence,
+        detail("+" + n(q.fit) + " / −" + n(q.oldMatch), n(q.miss) + t(" 件仍待查", " still open")),
+        note,
+        button,
+      ];
+    });
+    box.setAttribute("role", "region");
+    box.setAttribute("aria-label", t("编码建议", "Pairs"));
+    box.tabIndex = 0;
+    box.append(
+      table(
+        t(
+          ["试算", "早期依据", "增加 / 失去", "复核", "明细"],
+          ["Try", "Training", "New / lost", "Review", "Details"],
+        ),
+        rows,
+      ),
+    );
+    if (pairs.length > 10) {
+      const prev = linkButton(
+        t("上一页", "Previous"),
+        () => {
+          state.page--;
+          showPairs();
+          box.focus();
+        },
+        "",
+      );
+      const next = linkButton(
+        t("下一页", "Next"),
+        () => {
+          state.page++;
+          showPairs();
+          box.focus();
+        },
+        "",
+      );
+      prev.disabled = state.page === 0;
+      next.disabled = start + 10 >= pairs.length;
+      $("pairPages").append(
+        prev,
+        el("span", start + 1 + "–" + Math.min(start + 10, pairs.length) + " / " + n(pairs.length)),
+        next,
+      );
+    }
+  }
+  function summarize() {
+    const {
+      data: { stats: r, pairs, facts: f },
+    } = state;
+    const host = $("balance"),
+      cards = el("div", null, "figures");
+    for (const [label, val, sub] of [
+      [t("匹配件数", "Matched units"), n(r.after), t("原有 ", "Was ") + n(r.initial)],
+      [
+        t("整批对齐", "Whole batches"),
+        n(r.newBatches) + " / " + n(f.trial),
+        t("新增 ", "New ") + n(r.plus) + t(" · 失去 ", " · Lost ") + n(r.minus),
+      ],
+      [t("左侧仍待查", "Left open"), n(r.left - r.after), t("共 ", "Of ") + n(r.left)],
+      [t("右侧仍待查", "Right open"), n(r.right - r.after), t("共 ", "Of ") + n(r.right)],
+    ]) {
+      const card = el("div");
+      card.append(el("span", label), el("b", val), el("small", sub));
+      cards.append(card);
+    }
+    const risk = state.active.some((i) => pairs[i].blocks || pairs[i].lossRisk);
+    const line = el(
+      "p",
+      t(
+        "勾选 " +
+          n(state.active.length) +
+          " 组。新增 " +
+          n(r.added) +
+          " 件匹配，失去 " +
+          n(r.lost) +
+          " 件。",
+        "Testing " +
+          n(state.active.length) +
+          (state.active.length === 1 ? " pair. " : " pairs. ") +
+          n(r.added) +
+          (r.added === 1 ? " new match, " : " new matches, ") +
+          n(r.lost) +
+          " lost.",
+      ) +
+        (risk
+          ? t(" 有同码冲突，不能由净增量判断。", " Existing codes conflict. Check what was lost.")
+          : "") +
+        (r.overlap
+          ? t(" 有 " + n(r.overlap) + " 组发生同码合并。", " " + n(r.overlap) + " groups combine codes.")
+          : ""),
+      "banner" + (risk ? " warn" : ""),
+    );
+    host.replaceChildren(cards, line);
+    $("saveBook").disabled = state.active.length === 0;
+    const cases = $("cases"),
+      trace = filter();
+    $("caseHint").textContent =
+      t(
+        "按订单或批次及款号汇总，显示前 " +
+          n(r.shown.length) +
+          " / " +
+          n(r.hits) +
+          " 组，每格最多四种编码。导出含筛选后的所有组。",
+        "Grouped by ID and style. Showing " +
+          n(r.shown.length) +
+          " of " +
+          n(r.hits) +
+          " groups and up to four codes per cell. Export includes every filtered group.",
+      ) +
+      (typeof trace === "number"
+        ? t(" 包含原码或目标码所在组。", " Includes groups with either code.")
+        : "");
+    $("downloadRows").disabled = !r.hits;
+    if (!r.shown.length) {
+      cases.replaceChildren(el("p", t("这一筛选没有记录。", "No rows for this filter.")));
+      return;
+    }
+    function codes(data, total) {
+      const target = el("div");
+      for (const [k, v] of data) {
+        const r = el("div");
+        r.append(el("code", k || t("缺码", "(blank)")), el("span", " × " + n(v)));
+        target.append(r);
+      }
+      if (total > data.length) target.append(el("small", "+" + n(total - data.length)));
+      if (!total) target.textContent = "—";
+      return target;
+    }
+    const rows = r.shown.map((o) => [
+      detail(o.batch, o.style),
+      codes(o.a, o.alen),
+      codes(o.x, o.xlen),
+      codes(o.b, o.blen),
+      detail(
+        n(o.was) + " → " + n(o.now),
+        t("左 ", "L ") + n(o.left - o.now) + t(" · 右 ", " · R ") + n(o.right - o.now),
+        o.now < o.was ? "problem" : "",
+      ),
+    ]);
+    list(
+      cases,
+      t("检查明细", "Check details"),
+      t(
+        ["编号 / 款号", "原左侧", "试算左侧", "右侧", "对上 / 余量"],
+        ["ID / style", "Original left", "Trial left", "Right", "Match / open"],
+      ),
+      rows,
+    );
+  }
+  $("restore").onclick = () => {
+    state.active = state.data.selected.slice();
+    showPairs();
+    refresh($("restore"));
+  };
+  $("all").onclick = () => {
+    state.active = state.data.pairs.map((_, i) => i);
+    showPairs();
+    refresh($("all"));
+  };
+  $("none").onclick = () => {
+    state.active = [];
+    showPairs();
+    refresh($("none"));
+  };
+  $("trace").onchange = () => refresh($("trace"));
+  for (const [id, kind, ext] of [
+    ["pickReview", "review", "csv"],
+    ["saveBook", "book", "json"],
+    ["downloadRows", "trace", "csv"],
+  ]) {
+    $(id).onclick = () =>
+      request({ op: "export", kind, active: state.active, trace: filter(), zh }, (r) => {
+        download(r.blob, "one-decimal-" + kind + "." + ext);
+        $(id).focus({ preventScroll: true });
+      });
+  }
+  $("print").onclick = () => window.print();
+  clear();
+})();
+</script>
+</body></html>

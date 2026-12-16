@@ -1,0 +1,595 @@
+{
+  "info": {
+    "common_waves": 9707,
+    "left_waves": 9784,
+    "max": "2023-10-19",
+    "min": "2023-01-05",
+    "no_size": 20,
+    "right_waves": 9707,
+    "rows": {
+      "Customer_Order.csv": 122370,
+      "Picking_Wave.csv": 215192,
+      "both_periods": 0,
+      "orders": 32634,
+      "several_waves": 4024,
+      "zero_qty": 33
+    },
+    "unknown_day_right_units": 0
+  },
+  "scores": {
+    "all_tens": {
+      "after": 207854,
+      "batch_gained": 5611,
+      "batch_lost": 325,
+      "by_alias": {},
+      "collisions": 0,
+      "exact_after": 57934,
+      "exact_before": 30628,
+      "extra": 65591,
+      "filled": 27873,
+      "full_after": 6850,
+      "full_before": 1564,
+      "groups": 62346,
+      "initial": 149514,
+      "left": 228195,
+      "lost": 7251,
+      "matched_groups": 59007,
+      "right": 215192,
+      "unfilled": 567,
+      "union_batches": 9784
+    },
+    "earlier_rules_full": {
+      "after": 215168,
+      "batch_gained": 5826,
+      "batch_lost": 0,
+      "by_alias": {
+        "105": {
+          "conflict": 0,
+          "groups": 11833,
+          "new_on_left": 0,
+          "no_counterpart": 295,
+          "old_on_right": 0,
+          "qty": 22281,
+          "supported": 21929
+        },
+        "115": {
+          "conflict": 0,
+          "groups": 472,
+          "new_on_left": 0,
+          "no_counterpart": 1,
+          "old_on_right": 0,
+          "qty": 1237,
+          "supported": 1236
+        },
+        "125": {
+          "conflict": 0,
+          "groups": 138,
+          "new_on_left": 0,
+          "no_counterpart": 0,
+          "old_on_right": 0,
+          "qty": 383,
+          "supported": 383
+        },
+        "45": {
+          "conflict": 0,
+          "groups": 29,
+          "new_on_left": 0,
+          "no_counterpart": 0,
+          "old_on_right": 0,
+          "qty": 76,
+          "supported": 76
+        },
+        "55": {
+          "conflict": 0,
+          "groups": 282,
+          "new_on_left": 0,
+          "no_counterpart": 79,
+          "old_on_right": 0,
+          "qty": 427,
+          "supported": 315
+        },
+        "65": {
+          "conflict": 0,
+          "groups": 864,
+          "new_on_left": 0,
+          "no_counterpart": 107,
+          "old_on_right": 0,
+          "qty": 1672,
+          "supported": 1564
+        },
+        "75": {
+          "conflict": 0,
+          "groups": 3402,
+          "new_on_left": 0,
+          "no_counterpart": 307,
+          "old_on_right": 0,
+          "qty": 5498,
+          "supported": 4908
+        },
+        "85": {
+          "conflict": 0,
+          "groups": 7844,
+          "new_on_left": 0,
+          "no_counterpart": 197,
+          "old_on_right": 0,
+          "qty": 13769,
+          "supported": 13493
+        },
+        "95": {
+          "conflict": 0,
+          "groups": 11571,
+          "new_on_left": 0,
+          "no_counterpart": 229,
+          "old_on_right": 0,
+          "qty": 22016,
+          "supported": 21750
+        }
+      },
+      "collisions": 0,
+      "exact_after": 58575,
+      "exact_before": 30628,
+      "extra": 65654,
+      "filled": 27947,
+      "full_after": 7390,
+      "full_before": 1564,
+      "groups": 62346,
+      "initial": 149514,
+      "left": 228195,
+      "lost": 0,
+      "matched_groups": 59007,
+      "right": 215192,
+      "unfilled": 0,
+      "union_batches": 9784
+    },
+    "half_sizes": {
+      "after": 215192,
+      "batch_gained": 5830,
+      "batch_lost": 0,
+      "by_alias": {},
+      "collisions": 0,
+      "exact_after": 58581,
+      "exact_before": 30628,
+      "extra": 65678,
+      "filled": 27953,
+      "full_after": 7394,
+      "full_before": 1564,
+      "groups": 62346,
+      "initial": 149514,
+      "left": 228195,
+      "lost": 0,
+      "matched_groups": 59007,
+      "right": 215192,
+      "unfilled": 0,
+      "union_batches": 9784
+    },
+    "later": {
+      "ntest": 22855,
+      "ntrain": 39491,
+      "overlap_refs": 184,
+      "test_refs": 193,
+      "test_waves": 3370,
+      "train_refs": 199,
+      "train_waves": 6414,
+      "trial": {
+        "after": 75944,
+        "batch_gained": 2314,
+        "batch_lost": 0,
+        "by_alias": {
+          "105": {
+            "conflict": 0,
+            "groups": 4423,
+            "new_on_left": 0,
+            "no_counterpart": 123,
+            "old_on_right": 0,
+            "qty": 8411,
+            "supported": 8287
+          },
+          "115": {
+            "conflict": 0,
+            "groups": 190,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 485,
+            "supported": 485
+          },
+          "125": {
+            "conflict": 0,
+            "groups": 62,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 196,
+            "supported": 196
+          },
+          "45": {
+            "conflict": 0,
+            "groups": 4,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 5,
+            "supported": 5
+          },
+          "55": {
+            "conflict": 0,
+            "groups": 120,
+            "new_on_left": 0,
+            "no_counterpart": 52,
+            "old_on_right": 0,
+            "qty": 156,
+            "supported": 103
+          },
+          "65": {
+            "conflict": 0,
+            "groups": 327,
+            "new_on_left": 0,
+            "no_counterpart": 42,
+            "old_on_right": 0,
+            "qty": 526,
+            "supported": 483
+          },
+          "75": {
+            "conflict": 0,
+            "groups": 1167,
+            "new_on_left": 0,
+            "no_counterpart": 2,
+            "old_on_right": 0,
+            "qty": 1886,
+            "supported": 1883
+          },
+          "85": {
+            "conflict": 0,
+            "groups": 2799,
+            "new_on_left": 0,
+            "no_counterpart": 6,
+            "old_on_right": 0,
+            "qty": 5011,
+            "supported": 5004
+          },
+          "95": {
+            "conflict": 0,
+            "groups": 4325,
+            "new_on_left": 0,
+            "no_counterpart": 22,
+            "old_on_right": 0,
+            "qty": 8217,
+            "supported": 8191
+          }
+        },
+        "collisions": 0,
+        "exact_after": 21870,
+        "exact_before": 11343,
+        "extra": 24637,
+        "filled": 10527,
+        "full_after": 2725,
+        "full_before": 411,
+        "groups": 22855,
+        "initial": 51307,
+        "left": 79371,
+        "lost": 0,
+        "matched_groups": 22003,
+        "right": 75944,
+        "unfilled": 0,
+        "union_batches": 3370
+      },
+      "votes": {
+        "choices": [
+          {
+            "batches": 2622,
+            "from_votes": 2622,
+            "new": "10.5",
+            "old": "105",
+            "products": 140,
+            "to_votes": 2622
+          },
+          {
+            "batches": 162,
+            "from_votes": 162,
+            "new": "11.5",
+            "old": "115",
+            "products": 40,
+            "to_votes": 162
+          },
+          {
+            "batches": 45,
+            "from_votes": 45,
+            "new": "12.5",
+            "old": "125",
+            "products": 18,
+            "to_votes": 45
+          },
+          {
+            "batches": 10,
+            "from_votes": 10,
+            "new": "4.5",
+            "old": "45",
+            "products": 5,
+            "to_votes": 10
+          },
+          {
+            "batches": 57,
+            "from_votes": 57,
+            "new": "5.5",
+            "old": "55",
+            "products": 19,
+            "to_votes": 57
+          },
+          {
+            "batches": 271,
+            "from_votes": 271,
+            "new": "6.5",
+            "old": "65",
+            "products": 70,
+            "to_votes": 271
+          },
+          {
+            "batches": 824,
+            "from_votes": 824,
+            "new": "7.5",
+            "old": "75",
+            "products": 130,
+            "to_votes": 824
+          },
+          {
+            "batches": 1826,
+            "from_votes": 1826,
+            "new": "8.5",
+            "old": "85",
+            "products": 144,
+            "to_votes": 1826
+          },
+          {
+            "batches": 2455,
+            "from_votes": 2455,
+            "new": "9.5",
+            "old": "95",
+            "products": 145,
+            "to_votes": 2455
+          }
+        ],
+        "distinct_pairs": 10,
+        "isolated": 13843
+      },
+      "vs_manual": {
+        "after": 75944,
+        "batch_gained": 2314,
+        "batch_lost": 0,
+        "by_alias": {},
+        "collisions": 0,
+        "exact_after": 21870,
+        "exact_before": 11343,
+        "extra": 24637,
+        "filled": 10527,
+        "full_after": 2725,
+        "full_before": 411,
+        "groups": 22855,
+        "initial": 51307,
+        "left": 79371,
+        "lost": 0,
+        "matched_groups": 22003,
+        "right": 75944,
+        "unfilled": 0,
+        "union_batches": 3370
+      }
+    },
+    "later_and_disjoint": {
+      "ntest": 5614,
+      "ntrain": 30044,
+      "overlap_refs": 0,
+      "test_refs": 52,
+      "test_waves": 2489,
+      "train_refs": 145,
+      "train_waves": 6154,
+      "trial": {
+        "after": 19800,
+        "batch_gained": 1477,
+        "batch_lost": 0,
+        "by_alias": {
+          "105": {
+            "conflict": 0,
+            "groups": 881,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 2132,
+            "supported": 2132
+          },
+          "115": {
+            "conflict": 0,
+            "groups": 88,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 300,
+            "supported": 300
+          },
+          "125": {
+            "conflict": 0,
+            "groups": 36,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 120,
+            "supported": 120
+          },
+          "55": {
+            "conflict": 0,
+            "groups": 77,
+            "new_on_left": 0,
+            "no_counterpart": 52,
+            "old_on_right": 0,
+            "qty": 93,
+            "supported": 40
+          },
+          "65": {
+            "conflict": 0,
+            "groups": 118,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 223,
+            "supported": 223
+          },
+          "75": {
+            "conflict": 0,
+            "groups": 328,
+            "new_on_left": 0,
+            "no_counterpart": 0,
+            "old_on_right": 0,
+            "qty": 681,
+            "supported": 681
+          },
+          "85": {
+            "conflict": 0,
+            "groups": 625,
+            "new_on_left": 0,
+            "no_counterpart": 2,
+            "old_on_right": 0,
+            "qty": 1465,
+            "supported": 1463
+          },
+          "95": {
+            "conflict": 0,
+            "groups": 926,
+            "new_on_left": 0,
+            "no_counterpart": 15,
+            "old_on_right": 0,
+            "qty": 2228,
+            "supported": 2209
+          }
+        },
+        "collisions": 0,
+        "exact_after": 5270,
+        "exact_before": 2854,
+        "extra": 7168,
+        "filled": 2416,
+        "full_after": 2199,
+        "full_before": 722,
+        "groups": 5614,
+        "initial": 12632,
+        "left": 21099,
+        "lost": 0,
+        "matched_groups": 5330,
+        "right": 19803,
+        "unfilled": 0,
+        "union_batches": 2489
+      },
+      "votes": {
+        "choices": [
+          {
+            "batches": 2251,
+            "from_votes": 2251,
+            "new": "10.5",
+            "old": "105",
+            "products": 100,
+            "to_votes": 2251
+          },
+          {
+            "batches": 113,
+            "from_votes": 113,
+            "new": "11.5",
+            "old": "115",
+            "products": 30,
+            "to_votes": 113
+          },
+          {
+            "batches": 20,
+            "from_votes": 20,
+            "new": "12.5",
+            "old": "125",
+            "products": 13,
+            "to_votes": 20
+          },
+          {
+            "batches": 39,
+            "from_votes": 39,
+            "new": "5.5",
+            "old": "55",
+            "products": 14,
+            "to_votes": 39
+          },
+          {
+            "batches": 189,
+            "from_votes": 189,
+            "new": "6.5",
+            "old": "65",
+            "products": 50,
+            "to_votes": 189
+          },
+          {
+            "batches": 644,
+            "from_votes": 644,
+            "new": "7.5",
+            "old": "75",
+            "products": 96,
+            "to_votes": 644
+          },
+          {
+            "batches": 1490,
+            "from_votes": 1490,
+            "new": "8.5",
+            "old": "85",
+            "products": 104,
+            "to_votes": 1490
+          },
+          {
+            "batches": 2027,
+            "from_votes": 2027,
+            "new": "9.5",
+            "old": "95",
+            "products": 106,
+            "to_votes": 2027
+          }
+        ],
+        "distinct_pairs": 10,
+        "isolated": 10417
+      },
+      "vs_manual": {
+        "after": 19803,
+        "batch_gained": 1480,
+        "batch_lost": 0,
+        "by_alias": {},
+        "collisions": 0,
+        "exact_after": 5273,
+        "exact_before": 2854,
+        "extra": 7171,
+        "filled": 2419,
+        "full_after": 2202,
+        "full_before": 722,
+        "groups": 5614,
+        "initial": 12632,
+        "left": 21099,
+        "lost": 0,
+        "matched_groups": 5330,
+        "right": 19803,
+        "unfilled": 0,
+        "union_batches": 2489
+      }
+    },
+    "shuffle": {
+      "score": {
+        "after": 1507,
+        "batch_gained": 0,
+        "batch_lost": 0,
+        "by_alias": {},
+        "collisions": 0,
+        "exact_after": 44,
+        "exact_before": 32,
+        "extra": 438,
+        "filled": 12,
+        "full_after": 1,
+        "full_before": 1,
+        "groups": 41994,
+        "initial": 1069,
+        "left": 79371,
+        "lost": 0,
+        "matched_groups": 2864,
+        "right": 75944,
+        "unfilled": 0,
+        "union_batches": 3370
+      },
+      "unchanged_waves": 0
+    }
+  }
+}

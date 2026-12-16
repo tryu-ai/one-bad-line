@@ -1,0 +1,44 @@
+<svg viewBox="0 0 538 222" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="net" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 3l4-3 4 3-4 3z" stroke="#b9cbd5" stroke-width="1"/></pattern>
+  <pattern id="rail" width="62" height="14" patternUnits="userSpaceOnUse" patternTransform="skewX(-31)"><path d="M19-2v20m5-20v20" stroke="#b2bec1" stroke-width="3"/></pattern>
+  <pattern id="bar" width="31" height="36" patternUnits="userSpaceOnUse"><path d="M1 0v36m4 0V0m8 0v36m6 0V0m5 0v36m5 0V0" stroke="#182f43" stroke-width="2"/><path d="M6 0v36m9 0V0m10 0v36" stroke="#182f43" stroke-width="3"/></pattern>
+  <linearGradient id="leather" x2="0" y2="1"><stop stop-color="#faf9f4"/><stop offset=".8" stop-color="#e7ebee"/></linearGradient>
+  <linearGradient id="rib" x2=".1" y2="1"><stop stop-color="#254a87"/><stop offset="1" stop-color="#20304d"/></linearGradient>
+ </defs>
+ <path d="M3 196h532v13H3z" fill="url(#rail)" opacity=".78"/>
+ <path d="M4 193h530m-519-5h210m180 0h99" stroke="#1f3754" stroke-width="2"/>
+ <ellipse cx="239" cy="183" rx="206" ry="9" fill="#394a6150"/>
+ <g stroke="#19334b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M44 87Q30 64 44 48l15 3 3 37z" fill="#ff783b"/><path d="M49 54l5 28"/>
+  <path d="M46 140Q38 99 50 59q1-14 12-15 10-2 28 13 21 19 45 11l56-26 26 27 81 44 74 14 21 22-8 17-118 4-145-7-69-4z" fill="url(#leather)"/>
+  <path d="M57 59c9-15 19-4 36 9q23 16 47 8l47-23-12 24-56 24z" fill="#213657"/>
+  <path d="M47 79Q68 65 109 83l44 33 51 30-155 2z" fill="#315fad"/>
+  <path d="M45 103l53-1 20 29-75 5z" fill="#fc7036"/>
+  <path d="M88 87q40 4 63-12l47-23 104 58 40 12-37 32-178-9z" fill="url(#net)"/>
+  <path d="M126 142l-25-33c33 4 52 2 80-34l19-12 13 19-41 56-15 8z" fill="#f9f4dc"/>
+  <path d="M194 46l-6-21 15-6 23 29 79 52-20 9z" fill="#294b83"/>
+  <path d="M170 70l22-19 20 6 81 51-22 13-59-33-43-5z" fill="#f87936"/>
+  <path d="M268 123l30-19q30 9 66 17c21 4 35 12 40 27l-38 12-77-10z" fill="url(#leather)"/>
+  <path d="M111 141l50-32 27 3 19-24 21 10-26 34-28-4-29 18z" fill="#315fad"/>
+  <path d="M212 146l29-37 17 12-19 26z" fill="#315fad"/>
+  <path d="M352 138q34-3 39-6l11 8 4 11-58 16z" fill="#284f92"/>
+  <path d="M40 132q36-5 81 2l80 9q97 8 129 1 49-11 73-5l6 20-39 17-63 6-221-7-47-10z" fill="#fff7e5"/>
+  <path d="M41 148l95-1 61 14-117 3-40-7z" fill="#f37837"/>
+  <path d="M38 158l58 4 107 1q86 11 139-1 41-9 67-14l5 9q1 13-38 21l-34 5-10-2-9 4-68 1-13-4-10 2-37-2-14-6-36-2-21 5-44-1-6-4-7 3-27-5z" fill="url(#rib)"/>
+  <path d="M54 151l51 1m108 1q74 7 95 3" stroke="#956140" stroke-width="1.6" stroke-dasharray="3 5"/>
+  <path d="M190 75l23-20m-2 25 18-16m3 26 13-13m3 22 13-12m7 22 8-11" stroke-width="10"/>
+  <path d="M190 75l23-20m-2 25 18-16m3 26 13-13m3 22 13-12m7 22 8-11" stroke="#fffaf0" stroke-width="5.2"/>
+  <path d="M119 70Q295-14 390 54" stroke="#17314a" stroke-width="1.7" stroke-dasharray="5 4"/>
+ </g>
+ <g transform="translate(368 18) rotate(8 74 60)">
+  <path d="M9 42 36 9h117v117H36L9 97z" fill="#172e4136"/>
+  <path d="M3 37 30 3h118v116H30L3 91z" fill="#ffd456" stroke="#183552" stroke-width="2.5"/>
+  <circle cx="22" cy="62" r="7.6" stroke="#203850" stroke-width="2.4" fill="#faf7ee"/>
+  <rect x="44" y="84" width="87" height="17" fill="url(#bar)"/>
+  <text x="87" y="28" fill="#24364b" font-family="Menlo,monospace" font-weight="bold" font-size="12" letter-spacing="2" text-anchor="middle">SIZE</text>
+  <text id="shoeCode" x="86" y="73" fill="#132c46" font-family="Menlo,monospace" font-weight="bold" font-size="38" text-anchor="middle">105</text>
+ </g>
+ <path d="M380 69C310 61 295 69 244 81" stroke="#15334d" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="112" cy="22" r="4" fill="#ff7738"/><path d="M134 16h34m-43 6h29M6 145h18M14 154h15" stroke="#234882" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,50 @@
+[
+  {
+    "month": 7,
+    "paired_codes": 8,
+    "left": 18390,
+    "right": 17213,
+    "initial": 11786,
+    "after": 17213,
+    "union_batches": 818,
+    "full_before": 89,
+    "full_after": 570,
+    "lost": 0
+  },
+  {
+    "month": 8,
+    "paired_codes": 9,
+    "left": 23205,
+    "right": 22266,
+    "initial": 14834,
+    "after": 22266,
+    "union_batches": 981,
+    "full_before": 107,
+    "full_after": 795,
+    "lost": 0
+  },
+  {
+    "month": 9,
+    "paired_codes": 8,
+    "left": 20942,
+    "right": 20307,
+    "initial": 13758,
+    "after": 20307,
+    "union_batches": 870,
+    "full_before": 175,
+    "full_after": 759,
+    "lost": 0
+  },
+  {
+    "month": 10,
+    "paired_codes": 8,
+    "left": 16834,
+    "right": 16158,
+    "initial": 10929,
+    "after": 16158,
+    "union_batches": 701,
+    "full_before": 40,
+    "full_after": 601,
+    "lost": 0
+  }
+]

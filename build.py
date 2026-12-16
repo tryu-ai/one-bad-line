@@ -255,7 +255,7 @@ GROUP BY n ORDER BY n;</code></pre>
 </div></section>
 </main>
 <footer class="shell"><div><strong>{title}</strong><p>{t("输入只在本页内存里计算。页面没有跟踪脚本。在线版本托管方可能保留访问日志，下载页面后可离线使用。打印和下载文件含你填写的数字。", "All inputs stay in the page. No analytics scripts. The web host may log visits. Save the HTML for offline use. Printed and exported files include your figures.")}</p></div>
-<div>{link(CODE, t("代码与验证", "Code & checks"))} · {link(CODE + "/blob/main/NOTICE", t("数据许可", "Data notices"))}<p>tryu-ai · 2026-12-14</p></div></footer>
+<div><a href="{u}codes/{t("zh/", "")}index.html">{t("查两张表的编码差异", "Check codes across two exports")} ↗</a><p>{link(CODE, t("代码与验证", "Code & checks"))} · {link(CODE + "/blob/main/NOTICE", t("数据许可", "Data notices"))}</p><p>tryu-ai · 2026-12-16</p></div></footer>
 <script>{read("src/bounds.js")}\n{read("src/economics.js")}\nconst ARCHIVE={RAW};\n{read("src/ui.js")}</script></body></html>"""
     return markup
 
@@ -268,7 +268,7 @@ if __name__ == "__main__":
         print(name, path.stat().st_size)
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in ("", "zh/", "boxes/", "boxes/zh/"))
+        + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in ("", "zh/", "boxes/", "boxes/zh/", "codes/", "codes/zh/"))
         + "</urlset>\n",
         encoding="utf8",
     )

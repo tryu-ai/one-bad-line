@@ -1,0 +1,17 @@
+<section class="panel" id="table@side" aria-labelledby="name@side">
+ <h3 id="name@side"><b>@number</b> @title</h3>
+ <label class="zone" id="zone@side">
+    <span id="who@side">[[放入文件，或点此选择|Drop a file or browse]]</span>
+    <small id="format@side">XLSX · CSV · TSV &nbsp; / &nbsp; 32 MiB</small>
+    <input type="file" id="file@side" accept=".xlsx,.csv,.tsv,.txt">
+ </label>
+ <div class="subOpts">
+   <label id="pageBox@side" hidden>[[工作表|Sheet]] <select id="page@side"></select></label>
+   <label id="encBox@side">[[文本编码|Encoding]] <select id="enc@side">
+    <option value="auto">[[自动 UTF|Auto UTF]]</option>
+    <option value="gb18030">GB18030 / GBK</option>
+    <option value="windows-1252">Windows-1252</option>
+   </select></label>
+ </div>
+ <div class="map" id="map@side" hidden></div>
+</section>

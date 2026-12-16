@@ -1,0 +1,30 @@
+One Decimal
+Copyright 2026 tryu-ai
+
+The source and original illustrations in this directory are distributed
+under the Apache License, Version 2.0. The sample files in examples/ are
+invented. The following components have their own terms.
+
+Data behind the shoe example
+Rodrigo Furlan de Assis (2024), Order Picking Dataset from a Warehouse
+of a Footwear Manufacturing Company, Mendeley Data, V1.
+https://doi.org/10.17632/pf2w725pw3.1
+https://data.mendeley.com/datasets/pf2w725pw3/1
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Changes by tryu-ai include selecting two files, normalizing codes, grouping
+quantities, deriving trial pairs, splitting by date and product reference,
+and publishing aggregated comparisons. The adapted data in study/*.json
+and the corresponding figures on the pages retain CC BY 4.0. No raw files
+from the warehouse are included. All interpretations and trial pairs
+are our own.
+
+The bundled worker and the offline pages contain portions of these libraries.
+The full license notices accompany this directory and the standalone pages.
+
+fflate 0.8.4 (MIT) https://github.com/101arrowz/fflate
+See lib/fflate.txt
+saxes 6.0.0 (ISC and included upstream notice) https://github.com/lddubeau/saxes
+See lib/saxes.txt
+xmlchars 2.2.0 (MIT) https://github.com/lddubeau/xmlchars
+See lib/xmlchars.txt
